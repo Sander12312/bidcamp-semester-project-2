@@ -1,5 +1,7 @@
 import { updateProfile } from "../api/profile.js";
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 // Edit Profile Modal
 
 export function createEditProfileModal(profile, onSaved) {
@@ -135,7 +137,7 @@ export function createEditProfileModal(profile, onSaved) {
   bannerPreview.addEventListener(
     "error",
     () => {
-      bannerPreview.src = "/images/background.png";
+      bannerPreview.src = `${BASE_URL}images/background.png`;
     },
     { once: true },
   );
@@ -144,7 +146,7 @@ export function createEditProfileModal(profile, onSaved) {
     avatarPreview.hidden = true;
   });
 
-  bannerPreview.src = profile.banner?.url || "/images/background.png";
+  bannerPreview.src = profile.banner?.url || `${BASE_URL}images/background.png`;
 
   if (profile.avatar?.url) {
     avatarPreview.src = profile.avatar.url;

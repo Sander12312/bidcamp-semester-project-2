@@ -1,6 +1,8 @@
 import { loginUser } from "../api/auth.js";
 import { saveSession } from "../auth/session.js";
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 export function createLoginPage() {
   const container = document.createElement("div");
   container.className = "page-container";
@@ -15,14 +17,14 @@ export function createLoginPage() {
         aria-label="Authentication"
       >
         <a
-          href="/login"
+          href="${BASE_URL}login"
           class="tab tab-active px-3 py-2"
           aria-current="page"
         >
           Log in
         </a>
 
-        <a href="/register" class="tab px-3 py-2">
+        <a href="${BASE_URL}register" class="tab px-3 py-2">
           Register
         </a>
       </nav>
@@ -119,7 +121,7 @@ export function createLoginPage() {
         </p>
 
         <a
-          href="/register"
+          href="${BASE_URL}register"
           class="btn btn-outline-light mt-3"
         >
           Register
@@ -167,7 +169,7 @@ export function createLoginPage() {
 
       form.reset();
 
-      window.history.replaceState({}, "", "/");
+      window.history.replaceState({}, "", BASE_URL);
       window.dispatchEvent(new PopStateEvent("popstate"));
       window.scrollTo(0, 0);
     } catch (error) {

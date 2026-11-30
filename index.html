@@ -17,22 +17,22 @@
         class="site-nav mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 md:px-8"
         aria-label="Main navigation"
       >
-        <a href="/" class="site-logo">BIDCAMP</a>
+        <a href="%BASE_URL%" class="site-logo">BIDCAMP</a>
 
         <ul class="nav-links hidden items-center gap-6 md:flex">
           <li>
-            <a href="/" aria-current="page">Home</a>
+            <a href="%BASE_URL%" aria-current="page">Home</a>
           </li>
 
           <li>
-            <a href="/explore">Explore</a>
+            <a href="%BASE_URL%explore">Explore</a>
           </li>
         </ul>
 
         <div class="nav-actions hidden items-center gap-3 md:flex">
-          <a href="/login" class="btn btn-outline-light">Log in</a>
+          <a href="%BASE_URL%login" class="btn btn-outline-light">Log in</a>
 
-          <a href="/register" class="btn btn-cta">Register</a>
+          <a href="%BASE_URL%register" class="btn btn-cta">Register</a>
         </div>
 
         <button
@@ -64,27 +64,27 @@
 
         <ul class="mt-6 flex flex-col items-center gap-3">
           <li>
-            <a href="/" aria-current="page">Home</a>
+            <a href="%BASE_URL%" aria-current="page">Home</a>
           </li>
 
           <li>
-            <a href="/explore">Explore</a>
+            <a href="%BASE_URL%explore">Explore</a>
           </li>
 
           <li>
-            <a href="/notifications">Notifications</a>
+            <a href="%BASE_URL%notifications">Notifications</a>
           </li>
 
           <li>
-            <a href="/profile">Profile</a>
+            <a href="%BASE_URL%profile">Profile</a>
           </li>
 
           <li>
-            <a href="/login">Log in</a>
+            <a href="%BASE_URL%login">Log in</a>
           </li>
 
           <li>
-            <a href="/register">Register</a>
+            <a href="%BASE_URL%register">Register</a>
           </li>
         </ul>
       </nav>
@@ -110,11 +110,14 @@
             </p>
 
             <div class="mt-4 flex flex-col gap-3 md:flex-row">
-              <a href="/explore" class="btn btn-outline-light w-full md:w-auto">
+              <a
+                href="%BASE_URL%explore"
+                class="btn btn-outline-light w-full md:w-auto"
+              >
                 Explore now
               </a>
 
-              <a href="/register" class="btn btn-cta w-full md:w-auto">
+              <a href="%BASE_URL%register" class="btn btn-cta w-full md:w-auto">
                 Create account
               </a>
             </div>

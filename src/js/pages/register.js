@@ -1,5 +1,7 @@
 import { registerUser } from "../api/auth.js";
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 export function createRegisterPage() {
   const container = document.createElement("div");
   container.className = "page-container";
@@ -13,12 +15,12 @@ export function createRegisterPage() {
         class="tabs mx-auto mb-4 w-52 bg-primary/70"
         aria-label="Authentication"
       >
-        <a href="/login" class="tab px-3 py-2">
+        <a href="${BASE_URL}login" class="tab px-3 py-2">
           Log in
         </a>
 
         <a
-          href="/register"
+          href="${BASE_URL}register"
           class="tab tab-active px-3 py-2"
           aria-current="page"
         >
@@ -137,7 +139,7 @@ export function createRegisterPage() {
         </p>
 
         <a
-          href="/login"
+          href="${BASE_URL}login"
           class="btn btn-outline-light mt-3"
         >
           Log in

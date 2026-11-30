@@ -6,6 +6,8 @@ import { createCoinIcon, createClockIcon } from "../components/listingCard.js";
 
 import { createConfirmBidModal } from "../components/confirmBidModal.js";
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 // Shared Helpers
 
 const MESSAGE_CLASSES = "small-text text-text-light/85";
@@ -603,7 +605,7 @@ function createBidPanel(listing, id, highestBid, endTime) {
 
     const loginLink = createElement("a", "btn btn-cta", "Log in to bid");
 
-    loginLink.href = "/login";
+    loginLink.href = `${BASE_URL}login`;
 
     bidArea.append(message, loginLink);
   } else if (isOwner) {
@@ -665,7 +667,7 @@ export function createDetailsPage(id) {
         "← Back to auctions",
       );
 
-      backLink.href = "/explore";
+      backLink.href = `${BASE_URL}explore`;
 
       // Product Information
 

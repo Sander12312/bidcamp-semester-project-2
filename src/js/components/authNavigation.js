@@ -2,13 +2,14 @@ import { getSession, clearSession } from "../auth/session.js";
 import { getProfile } from "../api/profile.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const BASE_URL = import.meta.env.BASE_URL;
 
 // Navigation Helpers
 
 function createNavLink(href, label, className) {
   const link = document.createElement("a");
 
-  link.href = href;
+  link.href = `${BASE_URL}${href.replace(/^\//, "")}`;
   link.textContent = label;
   link.className = className;
 
@@ -98,7 +99,7 @@ export function initAuthNavigation() {
   // Mobile Navigation
 
   const mobileGuestLinks = mobileMenu.querySelectorAll(
-    'a[href="/login"], a[href="/register"]',
+    `a[href="${BASE_URL}login"], a[href="${BASE_URL}register"]`,
   );
 
   const mobileLogoutItem = document.createElement("li");

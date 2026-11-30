@@ -1,4 +1,5 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
+const BASE_URL = import.meta.env.BASE_URL;
 
 // Icons
 
@@ -215,7 +216,7 @@ export function createListingCard(listing) {
 
   const detailsLink = document.createElement("a");
 
-  detailsLink.href = `/listing/${encodeURIComponent(listing.id)}`;
+  detailsLink.href = `${BASE_URL}listing/${encodeURIComponent(listing.id)}`;
 
   detailsLink.className =
     "listing-card-view-details action-text font-extrabold leading-none";

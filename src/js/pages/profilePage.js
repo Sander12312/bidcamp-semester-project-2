@@ -16,6 +16,8 @@ import { createEditProfileModal } from "../components/editProfileModal.js";
 import { createEditListingModal } from "../components/editListingModal.js";
 import { createDeleteListingModal } from "../components/deleteListingModal.js";
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 // Shared Helpers
 
 const UNKNOWN_BID_STATUS = {
@@ -100,7 +102,7 @@ function createProfileHeader(profile, onNewListing, onEditProfile) {
   const bannerImage = document.createElement("img");
 
   bannerImage.className = "profile-banner-image";
-  bannerImage.src = profile.banner?.url || "/images/background.png";
+  bannerImage.src = profile.banner?.url || `${BASE_URL}images/background.png`;
   bannerImage.alt = profile.banner?.alt || "Profile banner";
 
   const bannerContent = createElement("div", "profile-banner-content");
@@ -352,7 +354,7 @@ function createBidRow(bid, listing, hasCurrentData) {
 
   const detailsLink = createElement("a", "profile-bid-details", "View details");
 
-  detailsLink.href = `/listing/${encodeURIComponent(listing.id)}`;
+  detailsLink.href = `${BASE_URL}listing/${encodeURIComponent(listing.id)}`;
 
   detailsLink.setAttribute("aria-label", `View details for ${titleText}`);
 
