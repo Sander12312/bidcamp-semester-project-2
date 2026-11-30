@@ -4,65 +4,92 @@ import { deleteListing } from "../api/listings.js";
 
 export function createDeleteListingModal(listing, onDeleted) {
   const dialog = document.createElement("dialog");
+  dialog.className = "modal-dialog";
 
-  dialog.className = "modal-dialog delete-listing-dialog";
+  dialog.setAttribute("aria-label", "Confirm listing deletion");
 
-  dialog.setAttribute("aria-labelledby", "delete-listing-title");
+  const content = document.createElement("div");
+  content.className = "modal-form";
 
-  const form = document.createElement("form");
-  form.className = "modal-form";
+  // Title
 
-  form.innerHTML = `
-    <h2 id="delete-listing-title" class="modal-title">
-      Delete listing
-    </h2>
+  const title = document.createElement("h2");
+  title.className = "modal-title";
+  title.textContent = "Delete listing";
 
-    <p class="delete-listing-message">
-      Are you sure you want to delete
-      <strong data-listing-title></strong>?
-    </p>
+  // Warning Icon
 
-    <p class="modal-hint delete-listing-hint">
-      This action cannot be undone.
-    </p>
+  const warningIcon = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "svg",
+  );
 
-    <p
-      class="modal-feedback"
-      role="status"
-      aria-live="polite"
-    ></p>
+  warningIcon.setAttribute("viewBox", "0 0 24 24");
+  warningIcon.setAttribute("fill", "none");
+  warningIcon.setAttribute("stroke", "currentColor");
+  warningIcon.setAttribute("stroke-width", "1.8");
+  warningIcon.setAttribute("stroke-linecap", "round");
+  warningIcon.setAttribute("stroke-linejoin", "round");
+  warningIcon.setAttribute("aria-hidden", "true");
 
-    <div class="modal-actions">
-      <button
-        type="button"
-        class="btn btn-outline-light"
-        data-cancel
-      >
-        Cancel
-      </button>
+  warningIcon.setAttribute("class", "mx-auto my-4 size-10 text-warning");
 
-      <button
-        type="submit"
-        class="btn modal-delete-button"
-        data-delete
-      >
-        Delete
-      </button>
-    </div>
-  `;
+  const triangle = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "path",
+  );
 
-  dialog.append(form);
+  triangle.setAttribute(
+    "d",
+    "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z",
+  );
 
-  // Listing Title
+  const exclamation = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "path",
+  );
 
-  form.querySelector("[data-listing-title]").textContent =
-    listing.title || "this listing";
+  exclamation.setAttribute("d", "M12 9v4 M12 17h.01");
 
-  // Buttons and Feedback
+  warningIcon.append(triangle, exclamation);
 
-  const feedback = form.querySelector(".modal-feedback");
-  const deleteButton = form.querySelector("[data-delete]");
-  const cancelButton = form.querySelector("[data-cancel]");
+  // Confirmation Message
+
+  const message = document.createElement("p");
+
+  message.className = "text-center text-lg font-semibold";
+
+  message.textContent = `Are you sure you want to delete ${listing.title || "this listing"}?`;
+
+  // Warning Text
+
+  const hint = document.createElement("p");
+  hint.className = "modal-hint text-center";
+  hint.textContent = "This action cannot be undone.";
+
+  // Error Feedback
+
+  const feedback = document.createElement("p");
+  feedback.className = "modal-feedback text-center";
+  feedback.setAttribute("role", "alert");
+  feedback.hidden = true;
+
+  // Buttons
+
+  const actions = document.createElement("div");
+  actions.className = "modal-actions";
+
+  const cancelButton = document.createElement("button");
+  cancelButton.type = "button";
+  cancelButton.className = "btn btn-outline-light";
+  cancelButton.textContent = "Cancel";
+
+  const deleteButton = document.createElement("button");
+  deleteButton.type = "button";
+
+  deleteButton.className = "btn bg-warning text-text-light hover:opacity-90";
+
+  deleteButton.textContent = "Delete";
 
   // Cancel
 
@@ -70,40 +97,65 @@ export function createDeleteListingModal(listing, onDeleted) {
     dialog.close();
   });
 
+  // Delete Listing
+
+  let isDeleting = false;
+
+  deleteButton.addEventListener("click", async () => {
+    if (isDeleting) return;
+
+    isDeleting = true;
+
+    deleteButton.disabled = true;
+    cancelButton.disabled = true;
+
+    deleteButton.textContent = "Deleting...";
+    feedback.hidden = true;
+
+    let deleted = false;
+
+    try {
+      await deleteListing(listing.id);
+      deleted = true;
+    } catch (error) {
+      feedback.textContent = error.message || "Could not delete listing.";
+
+      feedback.hidden = false;
+    } finally {
+      isDeleting = false;
+
+      deleteButton.disabled = false;
+      cancelButton.disabled = false;
+
+      deleteButton.textContent = "Delete";
+    }
+
+    // Close And Refresh After Successful Deletion
+
+    if (deleted) {
+      dialog.close();
+
+      if (typeof onDeleted === "function") {
+        onDeleted();
+      }
+    }
+  });
+
+  // Prevent Closing While Deleting
+
   dialog.addEventListener("cancel", (event) => {
-    if (deleteButton.disabled) {
+    if (isDeleting) {
       event.preventDefault();
     }
   });
 
-  // Delete Listing
+  // Build Modal
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  actions.append(cancelButton, deleteButton);
 
-    if (deleteButton.disabled) return;
+  content.append(title, warningIcon, message, hint, feedback, actions);
 
-    feedback.textContent = "";
-
-    deleteButton.disabled = true;
-    cancelButton.disabled = true;
-    deleteButton.textContent = "Deleting...";
-
-    try {
-      await deleteListing(listing.id);
-
-      dialog.close();
-      onDeleted();
-    } catch (error) {
-      console.error("Could not delete listing:", error);
-
-      feedback.textContent = error.message || "Could not delete listing.";
-    } finally {
-      deleteButton.disabled = false;
-      cancelButton.disabled = false;
-      deleteButton.textContent = "Delete";
-    }
-  });
+  dialog.append(content);
 
   return dialog;
 }

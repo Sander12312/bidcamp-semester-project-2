@@ -91,7 +91,7 @@
     md:mt-2;
 }
 
-/* Credit Score */
+/* Credits */
 
 .profile-credit-panel {
   @apply flex flex-col items-center gap-3
@@ -119,13 +119,13 @@
     text-xs font-bold;
 }
 
-/* Profile Listings */
+/* Listings Section */
 
 .profile-listings-section {
   @apply mt-8 pb-10 md:mt-12;
 }
 
-/* Profile Tabs */
+/* Reuse Login/Register Tab Styles */
 
 .auth-tabs.profile-tabs {
   @apply mb-6 w-fit bg-primary;
@@ -145,20 +145,15 @@
   @apply bg-fuchsia-600 text-text-light;
 }
 
-/* Listings Grid */
+/* Listings Toolbar */
 
-.profile-listings-grid {
-  @apply grid grid-cols-2 gap-3
-    sm:gap-4 md:grid-cols-4;
+.profile-listings-toolbar {
+  @apply mb-6 flex items-center
+    justify-center md:justify-between;
 }
 
-.profile-listings-status {
-  @apply py-6 text-center
-    text-sm text-text-dark;
-}
-
-.profile-listings-status[hidden] {
-  display: none;
+.profile-listings-toolbar .profile-tabs {
+  @apply mx-auto mb-0 md:mx-0;
 }
 
 /* New Listing Buttons */
@@ -182,18 +177,32 @@
   @apply hidden md:inline-flex;
 }
 
-/* Profile Listings Toolbar */
+/* Shared Loading And Error Message */
 
-.profile-listings-toolbar {
-  @apply mb-6 flex items-center
-    justify-center md:justify-between;
+.profile-listings-status {
+  @apply py-6 text-center
+    text-sm text-text-dark;
 }
 
-.profile-listings-toolbar .profile-tabs {
-  @apply mx-auto mb-0 md:mx-0;
+.profile-listings-status[hidden] {
+  display: none;
 }
 
-/* Profile Cards */
+/* Hide Inactive Tab Content */
+
+.profile-listings-grid[hidden],
+.profile-bids-list[hidden] {
+  display: none;
+}
+
+/* My Listings - Product Grid */
+
+.profile-listings-grid {
+  @apply grid grid-cols-2 gap-3
+    sm:gap-4 md:grid-cols-4;
+}
+
+/* Clickable My Listings Cards */
 
 .profile-listings-grid .listing-card-view-details {
   display: block;
@@ -208,7 +217,7 @@
   z-index: 1;
 }
 
-/* Edit and Delete Buttons */
+/* Edit And Delete */
 
 .profile-listing-actions {
   @apply relative z-20 mx-2 mt-2 mb-3
@@ -232,70 +241,168 @@
     hover:text-text-light;
 }
 
-/* Hide Inactive Tab Content */
-
-.profile-listings-grid[hidden],
-.profile-bids-list[hidden] {
-  display: none;
-}
-
-/* My Bids */
+/* My Bids - Separate Layout */
 
 .profile-bids-list {
   @apply flex flex-col gap-3;
 }
 
+/* Bid Row - Mobile First */
+
 .profile-bid-row {
-  @apply flex flex-wrap items-center gap-3
+  @apply relative grid items-center gap-3
     rounded-lg bg-card p-3
     text-text-dark shadow-sm;
+
+  grid-template-columns: 72px minmax(0, 1fr);
+
+  grid-template-areas:
+    "image heading"
+    "image amount"
+    "image status"
+    ". link";
 }
 
+/* Bid Image */
+
 .profile-bid-image {
-  @apply size-16 shrink-0 rounded-md
-    bg-primary/10 object-cover
-    sm:size-20;
+  grid-area: image;
+
+  @apply size-[72px] rounded-md
+    object-cover;
 }
 
 .profile-bid-placeholder {
   @apply flex items-center justify-center
-    px-1 text-center text-xs text-primary;
+    overflow-hidden px-1
+    text-center text-xs text-primary;
 }
 
-.profile-bid-info {
-  @apply flex min-w-0 flex-1
-    flex-col gap-1;
+/* Product Title And Category */
+
+.profile-bid-heading {
+  grid-area: heading;
+
+  @apply flex min-w-0 flex-col
+    items-start gap-1;
 }
 
 .profile-bid-title {
-  @apply break-words text-sm font-bold
+  @apply break-words text-sm
+    font-bold leading-snug
     sm:text-base;
 }
 
-.profile-bid-amount {
-  @apply text-sm font-semibold;
+.profile-bid-category {
+  @apply inline-flex max-w-full
+    rounded-full bg-primary/20
+    px-2 py-0.5 text-xs
+    text-primary;
 }
+
+/* Your Highest Bid */
+
+.profile-bid-amount {
+  grid-area: amount;
+
+  @apply flex min-w-0 flex-col
+    items-start gap-1 text-sm;
+}
+
+.profile-bid-amount .listing-icon {
+  @apply size-4 shrink-0;
+}
+
+/* Bid Status - Shared */
 
 .profile-bid-status {
-  @apply text-xs text-primary;
+  grid-area: status;
+
+  @apply inline-flex w-fit items-center
+    justify-center rounded-full
+    px-3 py-1 text-xs font-semibold;
 }
 
+.profile-bid-status--winning {
+  @apply bg-success/20 text-green-800;
+}
+
+.profile-bid-status--outbid {
+  @apply bg-warning/20 text-warning;
+}
+
+.profile-bid-status--won {
+  @apply bg-primary/20 text-primary;
+}
+
+.profile-bid-status--expired {
+  @apply bg-text-dark/10 text-text-dark/70;
+}
+
+.profile-bid-status--unknown {
+  @apply bg-text-dark/10 text-text-dark/70;
+}
+
+/* View Details */
+
 .profile-bid-details {
-  @apply ml-auto inline-flex min-h-9
+  grid-area: link;
+
+  @apply inline-flex w-fit min-h-9
     items-center justify-center
     rounded-full border-2 border-primary
-    px-3 py-1 text-xs font-semibold
+    px-4 py-2 text-xs font-semibold
     text-primary
+    transition-colors
     hover:bg-primary hover:text-text-light
     focus-visible:outline-2
     focus-visible:outline-offset-2
     focus-visible:outline-primary;
 }
 
+/* Make Entire Bid Row Clickable */
+
+.profile-bid-details::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* My Bids - Desktop Rows */
+
+@media (min-width: 768px) {
+  .profile-bid-row {
+    grid-template-columns:
+      80px
+      minmax(0, 1fr)
+      minmax(120px, 0.9fr)
+      minmax(85px, 0.7fr)
+      auto;
+
+    grid-template-areas: "image heading amount status link";
+
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .profile-bid-image {
+    @apply size-20;
+  }
+
+  .profile-bid-amount {
+    @apply gap-2;
+  }
+
+  .profile-bid-details {
+    justify-self: end;
+  }
+}
+
 /* Reduced Motion */
 
 @media (prefers-reduced-motion: reduce) {
-  .profile-tabs .auth-tab {
+  .profile-tabs .auth-tab,
+  .profile-bid-details {
     transition: none;
   }
 }

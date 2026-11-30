@@ -4,7 +4,13 @@ import {
   getProfileBids,
 } from "../api/profile.js";
 
-import { createListingCard } from "../components/listingCard.js";
+import { getListingById } from "../api/listings.js";
+
+import {
+  createListingCard,
+  createCoinIcon,
+} from "../components/listingCard.js";
+
 import { createListingModal } from "../components/createListingModal.js";
 import { createEditProfileModal } from "../components/editProfileModal.js";
 import { createEditListingModal } from "../components/editListingModal.js";
@@ -12,7 +18,7 @@ import { createDeleteListingModal } from "../components/deleteListingModal.js";
 
 // Shared Helpers
 
-function createElement(tag, className, text) {
+function createElement(tag, className = "", text) {
   const element = document.createElement(tag);
   element.className = className;
 
@@ -78,10 +84,12 @@ function createProfileHeader(profile, onNewListing, onEditProfile) {
   // Banner
 
   const banner = createElement("div", "profile-banner");
+
   const bannerImage = document.createElement("img");
 
   bannerImage.className = "profile-banner-image";
   bannerImage.src = profile.banner?.url || "/images/background.png";
+
   bannerImage.alt = profile.banner?.alt || "Profile banner";
 
   banner.append(bannerImage);
@@ -105,15 +113,19 @@ function createProfileHeader(profile, onNewListing, onEditProfile) {
   );
 
   editButton.type = "button";
+
   editButton.addEventListener("click", onEditProfile);
 
   bannerIdentity.append(mobileName, editButton);
+
   bannerContent.append(avatar, bannerIdentity);
+
   banner.append(bannerContent);
 
-  // Profile Overview
+  // Profile Information
 
   const overview = createElement("div", "profile-overview");
+
   const about = createElement("div", "profile-about");
 
   const desktopName = createElement(
@@ -137,7 +149,7 @@ function createProfileHeader(profile, onNewListing, onEditProfile) {
     "profile-new-listing-mobile",
   );
 
-  // Credit Score
+  // Credits
 
   const creditPanel = createElement("div", "profile-credit-panel");
 
@@ -165,15 +177,176 @@ function createProfileHeader(profile, onNewListing, onEditProfile) {
   );
 
   creditBadge.append(creditIcon, creditAmount);
+
   creditPanel.append(creditTitle, creditBadge);
 
   overview.append(about, mobileNewListing, creditPanel);
+
   layout.append(banner, overview);
 
   return layout;
 }
 
-// Profile Auctions
+// Calculate My Bid Status
+
+function getBidStatus(bid, listing) {
+  const unknown = {
+    text: "Status unavailable",
+    className: "profile-bid-status--unknown",
+  };
+
+  const bids = listing?.bids;
+  const endTime = new Date(listing?.endsAt).getTime();
+
+  if (!Array.isArray(bids) || bids.length === 0 || !Number.isFinite(endTime)) {
+    return unknown;
+  }
+
+  // Highest Bid On The Auction
+
+  const amounts = bids
+    .map((item) => Number(item.amount))
+    .filter(Number.isFinite);
+
+  if (amounts.length === 0) {
+    return unknown;
+  }
+
+  const highestBid = Math.max(...amounts);
+  const myHighestBid = Number(bid.amount);
+
+  if (!Number.isFinite(myHighestBid)) {
+    return unknown;
+  }
+
+  const isLeading = myHighestBid === highestBid;
+  const isEnded = endTime <= Date.now();
+
+  // Ended Auction
+
+  if (isEnded) {
+    return isLeading
+      ? {
+          text: "Won",
+          className: "profile-bid-status--won",
+        }
+      : {
+          text: "Expired",
+          className: "profile-bid-status--expired",
+        };
+  }
+
+  // Active Auction
+
+  return isLeading
+    ? {
+        text: "Winning",
+        className: "profile-bid-status--winning",
+      }
+    : {
+        text: "Outbid",
+        className: "profile-bid-status--outbid",
+      };
+}
+
+// My Bids Row
+
+function createBidRow(bid, listing, hasCurrentData) {
+  const row = createElement("article", "profile-bid-row");
+
+  const titleText = listing.title || "Untitled auction";
+
+  // Product Image
+
+  const placeholder = createElement(
+    "div",
+    "profile-bid-image profile-bid-placeholder",
+    "No image",
+  );
+
+  let image = placeholder;
+
+  if (listing.media?.[0]?.url) {
+    const imageElement = document.createElement("img");
+
+    imageElement.className = "profile-bid-image";
+    imageElement.src = listing.media[0].url;
+    imageElement.alt = listing.media[0].alt || titleText;
+
+    imageElement.loading = "lazy";
+
+    imageElement.addEventListener(
+      "error",
+      () => imageElement.replaceWith(placeholder),
+      { once: true },
+    );
+
+    image = imageElement;
+  }
+
+  // Title And Category
+
+  const heading = createElement("div", "profile-bid-heading");
+
+  const title = createElement("h3", "profile-bid-title", titleText);
+
+  const category = createElement(
+    "span",
+    "profile-bid-category",
+    listing.tags?.[0] || "Other",
+  );
+
+  heading.append(title, category);
+
+  // Personal Highest Bid
+
+  const amountBox = createElement("div", "profile-bid-amount");
+
+  const amountLabel = createElement("span", "text-xs", "Your highest bid:");
+
+  const amountValue = createElement(
+    "span",
+    "inline-flex items-center gap-1 font-semibold",
+  );
+
+  const formattedAmount = new Intl.NumberFormat("nb-NO").format(bid.amount);
+
+  amountValue.append(
+    createCoinIcon(),
+    createElement("span", "", `${formattedAmount} credits`),
+  );
+
+  amountBox.append(amountLabel, amountValue);
+
+  // Bid Status
+
+  const bidStatus = hasCurrentData
+    ? getBidStatus(bid, listing)
+    : {
+        text: "Status unavailable",
+        className: "profile-bid-status--unknown",
+      };
+
+  const status = createElement(
+    "span",
+    `profile-bid-status ${bidStatus.className}`,
+    bidStatus.text,
+  );
+
+  // View Details
+
+  const detailsLink = createElement("a", "profile-bid-details", "View details");
+
+  detailsLink.href = `/listing/${encodeURIComponent(listing.id)}`;
+
+  detailsLink.setAttribute("aria-label", `View details for ${titleText}`);
+
+  row.append(image, heading, amountBox, status, detailsLink);
+
+  return row;
+}
+
+// My Listings And My Bids
 
 function createMyListingsSection(onNewListing) {
   const section = createElement("section", "profile-listings-section");
@@ -184,7 +357,7 @@ function createMyListingsSection(onNewListing) {
 
   const toolbar = createElement("div", "profile-listings-toolbar");
 
-  // Reuse Login/Register Tab Classes
+  // Shared Tab Styling
 
   const tabs = createElement("div", "auth-tabs profile-tabs");
 
@@ -200,6 +373,7 @@ function createMyListingsSection(onNewListing) {
   bidsTab.type = "button";
 
   listingsTab.setAttribute("aria-pressed", "true");
+
   bidsTab.setAttribute("aria-pressed", "false");
 
   tabs.append(listingsTab, bidsTab);
@@ -213,7 +387,7 @@ function createMyListingsSection(onNewListing) {
 
   toolbar.append(tabs, desktopNewListing);
 
-  // Status
+  // Loading And Error Feedback
 
   const status = createElement(
     "p",
@@ -224,20 +398,24 @@ function createMyListingsSection(onNewListing) {
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
 
-  // Content Containers
+  // Different Layouts For Different Tabs
 
-  const grid = createElement("div", "profile-listings-grid");
+  const listingsGrid = createElement("div", "profile-listings-grid");
 
   const bidsList = createElement("div", "profile-bids-list");
 
   bidsList.hidden = true;
 
-  section.append(heading, toolbar, status, grid, bidsList);
+  section.append(heading, toolbar, status, listingsGrid, bidsList);
+
+  let requestId = 0;
 
   // Switch Tabs
 
   function selectTab(showBids) {
-    grid.hidden = showBids;
+    requestId++;
+
+    listingsGrid.hidden = showBids;
     bidsList.hidden = !showBids;
 
     listingsTab.classList.toggle("auth-tab-active", !showBids);
@@ -252,16 +430,25 @@ function createMyListingsSection(onNewListing) {
   // Load My Listings
 
   async function refresh() {
-    if (grid.hidden) return;
+    if (listingsGrid.hidden) return;
+
+    const currentRequest = ++requestId;
 
     status.hidden = false;
     status.textContent = "Loading your listings...";
-    grid.replaceChildren();
+
+    listingsGrid.replaceChildren();
 
     try {
       const listings = await getProfileListings();
 
-      if (!section.isConnected || grid.hidden) return;
+      if (
+        !section.isConnected ||
+        listingsGrid.hidden ||
+        currentRequest !== requestId
+      ) {
+        return;
+      }
 
       if (listings.length === 0) {
         status.textContent = "You haven't created any listings yet.";
@@ -269,14 +456,12 @@ function createMyListingsSection(onNewListing) {
       }
 
       const cards = listings.map((listing) => {
-        // Reuse Existing Listing Card
+        // Reuse Existing Auction Card
 
         const card = createListingCard({
           ...listing,
           category: listing.tags?.[0] || "Other",
         });
-
-        card.classList.add("profile-owned-listing");
 
         // Owner Actions
 
@@ -325,15 +510,22 @@ function createMyListingsSection(onNewListing) {
         });
 
         actions.append(editButton, deleteButton);
+
         card.append(actions);
 
         return card;
       });
 
-      grid.replaceChildren(...cards);
+      listingsGrid.replaceChildren(...cards);
       status.hidden = true;
     } catch (error) {
-      if (!section.isConnected || grid.hidden) return;
+      if (
+        !section.isConnected ||
+        listingsGrid.hidden ||
+        currentRequest !== requestId
+      ) {
+        return;
+      }
 
       console.error("Could not load listings:", error);
 
@@ -342,98 +534,35 @@ function createMyListingsSection(onNewListing) {
     }
   }
 
-  // Create My Bid Row
-
-  function createBidRow(bid) {
-    const listing = bid.listing;
-
-    const row = createElement("article", "profile-bid-row");
-
-    // Image
-
-    const placeholder = createElement(
-      "div",
-      "profile-bid-image profile-bid-placeholder",
-      "No image",
-    );
-
-    let image = placeholder;
-
-    if (listing.media?.[0]?.url) {
-      image = document.createElement("img");
-      image.className = "profile-bid-image";
-      image.src = listing.media[0].url;
-      image.alt = listing.media[0].alt || listing.title || "Auction image";
-      image.loading = "lazy";
-
-      image.addEventListener("error", () => image.replaceWith(placeholder), {
-        once: true,
-      });
-    }
-
-    // Auction Information
-
-    const info = createElement("div", "profile-bid-info");
-
-    const title = createElement(
-      "h3",
-      "profile-bid-title",
-      listing.title || "Untitled auction",
-    );
-
-    const amount = createElement(
-      "p",
-      "profile-bid-amount",
-      `Your highest bid: ${new Intl.NumberFormat("nb-NO").format(bid.amount)} credits`,
-    );
-
-    const endTime = new Date(listing.endsAt).getTime();
-
-    let auctionStatus = "End date unavailable";
-
-    if (Number.isFinite(endTime)) {
-      auctionStatus = endTime > Date.now() ? "Auction active" : "Auction ended";
-    }
-
-    const statusText = createElement("p", "profile-bid-status", auctionStatus);
-
-    info.append(title, amount, statusText);
-
-    // Details Link
-
-    const detailsLink = createElement(
-      "a",
-      "profile-bid-details",
-      "View details",
-    );
-
-    detailsLink.href = `/listing/${encodeURIComponent(listing.id)}`;
-
-    row.append(image, info, detailsLink);
-
-    return row;
-  }
-
   // Load My Bids
 
   async function showMyBids() {
     selectTab(true);
 
+    const currentRequest = ++requestId;
+
     status.hidden = false;
     status.textContent = "Loading your bids...";
+
     bidsList.replaceChildren();
 
     try {
       const bids = await getProfileBids();
 
-      if (!section.isConnected || bidsList.hidden) return;
+      if (
+        !section.isConnected ||
+        bidsList.hidden ||
+        currentRequest !== requestId
+      ) {
+        return;
+      }
 
       if (bids.length === 0) {
         status.textContent = "You haven't placed any bids yet.";
         return;
       }
 
-      // Keep Highest Personal Bid Per Listing
+      // Highest Personal Bid Per Listing
 
       const bidsByListing = new Map();
 
@@ -442,9 +571,9 @@ function createMyListingsSection(onNewListing) {
 
         if (!listingId) return;
 
-        const previousBid = bidsByListing.get(listingId);
+        const previous = bidsByListing.get(listingId);
 
-        if (!previousBid || Number(bid.amount) > Number(previousBid.amount)) {
+        if (!previous || Number(bid.amount) > Number(previous.amount)) {
           bidsByListing.set(listingId, bid);
         }
       });
@@ -455,12 +584,43 @@ function createMyListingsSection(onNewListing) {
         return;
       }
 
-      const rows = Array.from(bidsByListing.values()).map(createBidRow);
+      // Get Current Auction Data
+
+      const rows = await Promise.all(
+        Array.from(bidsByListing.values()).map(async (bid) => {
+          let listing = bid.listing;
+          let hasCurrentData = false;
+
+          try {
+            listing = await getListingById(bid.listing.id);
+
+            hasCurrentData = true;
+          } catch (error) {
+            console.warn("Could not refresh bid status:", error);
+          }
+
+          return createBidRow(bid, listing, hasCurrentData);
+        }),
+      );
+
+      if (
+        !section.isConnected ||
+        bidsList.hidden ||
+        currentRequest !== requestId
+      ) {
+        return;
+      }
 
       bidsList.replaceChildren(...rows);
       status.hidden = true;
     } catch (error) {
-      if (!section.isConnected || bidsList.hidden) return;
+      if (
+        !section.isConnected ||
+        bidsList.hidden ||
+        currentRequest !== requestId
+      ) {
+        return;
+      }
 
       console.error("Could not load bids:", error);
 
@@ -487,6 +647,7 @@ function createMyListingsSection(onNewListing) {
 
 export function createProfilePage() {
   const container = createElement("div", "page-container");
+
   const section = createElement("section", "profile-section");
 
   const heading = createElement("h1", "sr-only", "My profile");
@@ -498,7 +659,8 @@ export function createProfilePage() {
 
   const content = document.createElement("div");
 
-  section.append(heading, status, content);
+  section.append(heading, status);
+  section.append(content);
   container.append(section);
 
   // Load Profile
@@ -542,7 +704,7 @@ export function createProfilePage() {
         openModal(modal, content);
       }
 
-      // Create Profile Content
+      // Profile Content
 
       profileHeader = createProfileHeader(
         profile,
@@ -559,8 +721,6 @@ export function createProfilePage() {
       );
 
       status.remove();
-
-      // Load Listings
 
       listingsSection.refresh();
     })

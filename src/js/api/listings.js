@@ -337,3 +337,68 @@ export async function deleteListing(id) {
     throw new Error(`Could not delete listing: ${response.status}`);
   }
 }
+
+/* Get Single Listing */
+
+export async function getListingById(id) {
+  if (!id) {
+    throw new Error("Listing ID is missing.");
+  }
+
+  const response = await fetch(
+    `${API_URL}/${encodeURIComponent(id)}?_seller=true&_bids=true`,
+  );
+
+  if (!response.ok) {
+    throw new Error(`Could not load auction: ${response.status}`);
+  }
+
+  const result = await response.json();
+
+  if (!result?.data) {
+    throw new Error("Auction data is missing.");
+  }
+
+  return result.data;
+}
+
+/* Place Bid */
+
+export async function placeBid(id, amount) {
+  const session = getSession();
+  const apiKey = import.meta.env.VITE_NOROFF_API_KEY;
+
+  if (!session?.accessToken) {
+    throw new Error("You must be logged in to place a bid.");
+  }
+
+  if (!apiKey) {
+    throw new Error("Noroff API key is missing.");
+  }
+
+  if (!id) {
+    throw new Error("Listing ID is missing.");
+  }
+
+  if (!Number.isInteger(amount) || amount <= 0) {
+    throw new Error("Please enter a valid bid amount.");
+  }
+
+  const response = await fetch(`${API_URL}/${encodeURIComponent(id)}/bids`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${session.accessToken}`,
+      "X-Noroff-API-Key": apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ amount }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.errors?.[0]?.message || "Could not place bid.");
+  }
+
+  return result.data;
+}

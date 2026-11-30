@@ -5,6 +5,7 @@
 @import "./auth.css";
 @import "./profile.css";
 @import "./modals.css";
+@import "./details.css";
 
 @theme {
   --color-primary: #7b0b7d;

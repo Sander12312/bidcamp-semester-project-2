@@ -14,7 +14,9 @@ function createSvgIcon() {
   return icon;
 }
 
-function createCoinIcon() {
+// Shared Credits Icon
+
+export function createCoinIcon() {
   const icon = createSvgIcon();
 
   for (const y of [3, 10, 17]) {
@@ -35,11 +37,12 @@ function createCoinIcon() {
   return icon;
 }
 
-function createClockIcon() {
+// Shared Clock Icon
+
+export function createClockIcon() {
   const icon = createSvgIcon();
 
   icon.classList.add("listing-card-clock-icon");
-
   icon.setAttribute("fill", "none");
   icon.setAttribute("stroke", "currentColor");
   icon.setAttribute("stroke-width", "2");
@@ -101,12 +104,13 @@ export function createListingCard(listing) {
   const titleText = listing.title || "Untitled auction";
   const firstImage = listing.media?.[0];
 
-  // Image
+  // Image Placeholder
 
   const placeholder = document.createElement("div");
   placeholder.className = "listing-card-image listing-card-placeholder";
 
   const imageIcon = document.createElementNS(SVG_NS, "svg");
+
   imageIcon.setAttribute("viewBox", "0 0 24 24");
   imageIcon.setAttribute("fill", "none");
   imageIcon.setAttribute("stroke", "currentColor");
@@ -115,12 +119,15 @@ export function createListingCard(listing) {
   imageIcon.classList.add("size-8");
 
   const iconPath = document.createElementNS(SVG_NS, "path");
+
   iconPath.setAttribute("d", "M4 4h16v16H4z M4 17l5-5 4 4 3-3 4 4 M16 8h.01");
 
   imageIcon.append(iconPath);
 
   const placeholderText = document.createElement("span");
+
   placeholderText.className = "listing-card-caption-text";
+
   placeholderText.textContent = "No image available";
 
   placeholder.append(imageIcon, placeholderText);
@@ -142,7 +149,7 @@ export function createListingCard(listing) {
     card.append(placeholder);
   }
 
-  // Title and Tag
+  // Title and Category
 
   const title = document.createElement("h3");
 
@@ -156,7 +163,7 @@ export function createListingCard(listing) {
 
   category.className = "listing-card-category listing-card-tag-text";
 
-  category.textContent = listing.category || listing.tags?.[0] || "Other";
+  category.textContent = listing.category || "Other";
 
   card.append(category);
 
@@ -176,7 +183,6 @@ export function createListingCard(listing) {
       : `${new Intl.NumberFormat("nb-NO").format(highestBid)} credits`;
 
   bidRow.append(createCoinIcon(), bidAmount);
-
   card.append(bidRow);
 
   const bidCaption = document.createElement("p");
@@ -199,7 +205,6 @@ export function createListingCard(listing) {
   timeText.textContent = getTimeRemaining(listing.endsAt);
 
   timeRow.append(createClockIcon(), timeText);
-
   card.append(timeRow);
 
   // View Details
