@@ -10,16 +10,19 @@ export function createLoginPage() {
 
       <!-- Authentication Tabs -->
 
-      <nav class="auth-tabs" aria-label="Authentication">
+      <nav
+        class="tabs mx-auto mb-4 w-52 bg-primary/70"
+        aria-label="Authentication"
+      >
         <a
           href="/login"
-          class="auth-tab auth-tab-active"
+          class="tab tab-active px-3 py-2"
           aria-current="page"
         >
           Log in
         </a>
 
-        <a href="/register" class="auth-tab">
+        <a href="/register" class="tab px-3 py-2">
           Register
         </a>
       </nav>
@@ -27,22 +30,22 @@ export function createLoginPage() {
       <!-- Login Card -->
 
       <div class="auth-card">
-        <p class="auth-brand">BIDCAMP</p>
+        <p class="brand-text text-center">BIDCAMP</p>
 
-        <h1 id="login-title" class="auth-title">
+        <h1 id="login-title" class="form-title mt-3 text-center">
           Log in to BIDCAMP
         </h1>
 
-        <p class="auth-description">
+        <p class="text-center text-xs leading-relaxed">
           Log in with your BIDCAMP account
         </p>
 
         <!-- Login Form -->
 
-        <form id="login-form" class="auth-form">
+        <form id="login-form" class="mt-5 flex flex-col gap-3">
 
-          <div class="auth-field">
-            <label for="login-email" class="auth-label">
+          <div class="flex flex-col gap-1">
+            <label for="login-email" class="label-text">
               Email
             </label>
 
@@ -50,15 +53,15 @@ export function createLoginPage() {
               type="email"
               id="login-email"
               name="email"
-              class="auth-input"
+              class="form-input border border-transparent focus-visible:border-cta"
               placeholder="@stud.noroff.no"
               autocomplete="email"
               required
             />
           </div>
 
-          <div class="auth-field">
-            <label for="login-password" class="auth-label">
+          <div class="flex flex-col gap-1">
+            <label for="login-password" class="label-text">
               Password
             </label>
 
@@ -66,7 +69,7 @@ export function createLoginPage() {
               type="password"
               id="login-password"
               name="password"
-              class="auth-input"
+              class="form-input border border-transparent focus-visible:border-cta"
               autocomplete="current-password"
               required
             />
@@ -82,7 +85,7 @@ export function createLoginPage() {
               class="size-4 accent-cta"
             />
 
-            <span class="auth-label">
+            <span class="label-text">
               Remember me
             </span>
           </label>
@@ -97,7 +100,7 @@ export function createLoginPage() {
 
           <button
             type="submit"
-            class="btn btn-cta auth-submit"
+            class="btn btn-cta mt-3"
           >
             Log in
           </button>
@@ -105,19 +108,19 @@ export function createLoginPage() {
 
         <!-- Switch to Register -->
 
-        <div class="auth-divider">
+        <div class="auth-divider label-text">
           <span></span>
           <span>Or</span>
           <span></span>
         </div>
 
-        <p class="auth-description">
+        <p class="text-center text-xs leading-relaxed">
           Don't have an account?
         </p>
 
         <a
           href="/register"
-          class="btn btn-outline-light auth-secondary-link"
+          class="btn btn-outline-light mt-3"
         >
           Register
         </a>
@@ -160,7 +163,7 @@ export function createLoginPage() {
 
       saveSession(session, rememberMe);
 
-      // Success
+      // Redirect to Home
 
       form.reset();
 
@@ -168,8 +171,6 @@ export function createLoginPage() {
       window.dispatchEvent(new PopStateEvent("popstate"));
       window.scrollTo(0, 0);
     } catch (error) {
-      // Error
-
       status.className = "auth-error";
       status.textContent =
         error instanceof Error

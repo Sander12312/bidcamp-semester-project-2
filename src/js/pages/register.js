@@ -9,14 +9,17 @@ export function createRegisterPage() {
 
       <!-- Authentication Tabs -->
 
-      <nav class="auth-tabs" aria-label="Authentication">
-        <a href="/login" class="auth-tab">
+      <nav
+        class="tabs mx-auto mb-4 w-52 bg-primary/70"
+        aria-label="Authentication"
+      >
+        <a href="/login" class="tab px-3 py-2">
           Log in
         </a>
 
         <a
           href="/register"
-          class="auth-tab auth-tab-active"
+          class="tab tab-active px-3 py-2"
           aria-current="page"
         >
           Register
@@ -26,22 +29,22 @@ export function createRegisterPage() {
       <!-- Register Card -->
 
       <div class="auth-card">
-        <p class="auth-brand">BIDCAMP</p>
+        <p class="brand-text text-center">BIDCAMP</p>
 
-        <h1 id="register-title" class="auth-title">
+        <h1 id="register-title" class="form-title mt-3 text-center">
           Register to BIDCAMP
         </h1>
 
-        <p class="auth-description">
-          Use a valid Noroff address to register
+        <p class="text-center text-xs leading-relaxed">
+          Use your @stud.noroff.no email address to register
         </p>
 
         <!-- Register Form -->
 
-        <form id="register-form" class="auth-form">
+        <form id="register-form" class="mt-5 flex flex-col gap-3">
 
-          <div class="auth-field">
-            <label for="register-name" class="auth-label">
+          <div class="flex flex-col gap-1">
+            <label for="register-name" class="label-text">
               Name
             </label>
 
@@ -49,14 +52,14 @@ export function createRegisterPage() {
               type="text"
               id="register-name"
               name="name"
-              class="auth-input"
+              class="form-input border border-transparent focus-visible:border-cta"
               autocomplete="username"
               required
             />
           </div>
 
-          <div class="auth-field">
-            <label for="register-email" class="auth-label">
+          <div class="flex flex-col gap-1">
+            <label for="register-email" class="label-text">
               Email
             </label>
 
@@ -64,14 +67,14 @@ export function createRegisterPage() {
               type="email"
               id="register-email"
               name="email"
-              class="auth-input"
+              class="form-input border border-transparent focus-visible:border-cta"
               autocomplete="email"
               required
             />
           </div>
 
-          <div class="auth-field">
-            <label for="register-password" class="auth-label">
+          <div class="flex flex-col gap-1">
+            <label for="register-password" class="label-text">
               Password
             </label>
 
@@ -79,17 +82,17 @@ export function createRegisterPage() {
               type="password"
               id="register-password"
               name="password"
-              class="auth-input"
+              class="form-input border border-transparent focus-visible:border-cta"
               autocomplete="new-password"
               minlength="8"
               required
             />
           </div>
 
-          <div class="auth-field">
+          <div class="flex flex-col gap-1">
             <label
               for="register-confirm-password"
-              class="auth-label"
+              class="label-text"
             >
               Confirm password
             </label>
@@ -98,12 +101,14 @@ export function createRegisterPage() {
               type="password"
               id="register-confirm-password"
               name="confirmPassword"
-              class="auth-input"
+              class="form-input border border-transparent focus-visible:border-cta"
               autocomplete="new-password"
               minlength="8"
               required
             />
           </div>
+
+          <!-- Feedback -->
 
           <p
             id="register-status"
@@ -113,7 +118,7 @@ export function createRegisterPage() {
 
           <button
             type="submit"
-            class="btn btn-cta auth-submit"
+            class="btn btn-cta mt-3"
           >
             Register
           </button>
@@ -121,19 +126,19 @@ export function createRegisterPage() {
 
         <!-- Switch to Login -->
 
-        <div class="auth-divider">
+        <div class="auth-divider label-text">
           <span></span>
           <span>Or</span>
           <span></span>
         </div>
 
-        <p class="auth-description">
+        <p class="text-center text-xs leading-relaxed">
           Already have an account?
         </p>
 
         <a
           href="/login"
-          class="btn btn-outline-light auth-secondary-link"
+          class="btn btn-outline-light mt-3"
         >
           Log in
         </a>
@@ -179,10 +184,11 @@ export function createRegisterPage() {
       return;
     }
 
-    // Register User
+    // Loading
 
     submitButton.disabled = true;
     submitButton.textContent = "Creating account...";
+    form.setAttribute("aria-busy", "true");
 
     status.className = "";
     status.textContent = "Creating your account...";
@@ -201,14 +207,15 @@ export function createRegisterPage() {
 
       form.reset();
     } catch (error) {
-      // Error
-
       status.className = "auth-error";
       status.textContent =
-        error.message || "Registration failed. Please try again.";
+        error instanceof Error
+          ? error.message
+          : "Registration failed. Please try again.";
     } finally {
       submitButton.disabled = false;
       submitButton.textContent = "Register";
+      form.removeAttribute("aria-busy");
     }
   });
 

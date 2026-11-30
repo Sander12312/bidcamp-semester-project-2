@@ -33,7 +33,7 @@ async function authRequest(endpoint, userData) {
 
 // Register
 
-export async function registerUser(userData) {
+export function registerUser(userData) {
   return authRequest("register", userData);
 }
 

@@ -15,6 +15,20 @@ function createNavLink(href, label, className) {
   return link;
 }
 
+function createLogoutButton(onClick) {
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "auth-profile-action";
+  button.textContent = "Log out";
+
+  button.addEventListener("click", onClick);
+
+  return button;
+}
+
+// Icons
+
 function createIcon(paths) {
   const icon = document.createElementNS(SVG_NS, "svg");
 
@@ -25,6 +39,7 @@ function createIcon(paths) {
   icon.setAttribute("stroke-linecap", "round");
   icon.setAttribute("stroke-linejoin", "round");
   icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("focusable", "false");
 
   icon.classList.add("size-6");
 
@@ -57,12 +72,12 @@ function createProfileIcon() {
 
 export function initAuthNavigation() {
   const desktopActions = document.querySelector(".nav-actions");
-  const mobileMenu = document.querySelector("#mobile-menu ul");
+  const mobileNavigation = document.querySelector("#mobile-menu");
+  const mobileMenu = mobileNavigation?.querySelector("ul");
   const menuToggle = document.querySelector(".menu-toggle");
+  const menuClose = document.querySelector(".mobile-menu-close");
 
-  if (!desktopActions || !mobileMenu || !menuToggle) {
-    return;
-  }
+  if (!desktopActions || !mobileMenu || !menuToggle) return;
 
   let profileButton = null;
   let profileMenu = null;
@@ -72,7 +87,8 @@ export function initAuthNavigation() {
 
   const mobileCredits = document.createElement("span");
 
-  mobileCredits.className = "auth-credits auth-credits-mobile";
+  mobileCredits.className =
+    "credits-badge ml-auto min-h-9 px-2 text-[10px] md:hidden";
 
   mobileCredits.setAttribute("aria-live", "polite");
   mobileCredits.hidden = true;
@@ -81,26 +97,19 @@ export function initAuthNavigation() {
 
   // Mobile Navigation
 
-  const mobileGuestLinks = [
-    ...mobileMenu.querySelectorAll('a[href="/login"], a[href="/register"]'),
-  ];
+  const mobileGuestLinks = mobileMenu.querySelectorAll(
+    'a[href="/login"], a[href="/register"]',
+  );
 
   const mobileLogoutItem = document.createElement("li");
-  const mobileLogoutButton = document.createElement("button");
 
-  mobileLogoutButton.type = "button";
-  mobileLogoutButton.className = "auth-mobile-logout";
-  mobileLogoutButton.textContent = "Log out";
-
-  mobileLogoutItem.append(mobileLogoutButton);
+  mobileLogoutItem.append(createLogoutButton(logOut));
   mobileMenu.append(mobileLogoutItem);
 
   // Profile Menu
 
   function closeProfileMenu() {
-    if (!profileButton || !profileMenu) {
-      return;
-    }
+    if (!profileButton || !profileMenu) return;
 
     profileMenu.hidden = true;
     profileButton.setAttribute("aria-expanded", "false");
@@ -112,14 +121,38 @@ export function initAuthNavigation() {
     closeProfileMenu();
     clearSession();
 
-    const mobileNavigation = document.querySelector("#mobile-menu");
-
-    if (mobileNavigation?.classList.contains("is-open")) {
-      document.querySelector(".mobile-menu-close")?.click();
+    if (mobileNavigation.classList.contains("is-open")) {
+      menuClose?.click();
     }
   }
 
-  mobileLogoutButton.addEventListener("click", logOut);
+  // Load Credits
+
+  async function loadCredits(creditsBadge, session) {
+    let creditsText = "Credits unavailable";
+
+    try {
+      const profile = await getProfile();
+
+      if (Number.isFinite(profile.credits)) {
+        creditsText = `${new Intl.NumberFormat("nb-NO").format(profile.credits)} credits`;
+      }
+    } catch (error) {
+      console.error("Could not load credits:", error);
+    }
+
+    // Ignore Outdated API Responses
+
+    if (
+      !creditsBadge.isConnected ||
+      getSession()?.accessToken !== session.accessToken
+    ) {
+      return;
+    }
+
+    creditsBadge.textContent = creditsText;
+    mobileCredits.textContent = creditsText;
+  }
 
   // Update Navigation
 
@@ -157,15 +190,16 @@ export function initAuthNavigation() {
 
     const creditsBadge = document.createElement("span");
 
-    creditsBadge.className = "auth-credits";
+    creditsBadge.className = "credits-badge min-h-11 px-4 text-sm";
     creditsBadge.textContent = "Loading credits...";
+    creditsBadge.setAttribute("aria-live", "polite");
 
     // Notifications
 
     const notificationButton = document.createElement("button");
 
     notificationButton.type = "button";
-    notificationButton.className = "auth-icon-button";
+    notificationButton.className = "icon-button";
 
     notificationButton.setAttribute(
       "aria-label",
@@ -180,14 +214,14 @@ export function initAuthNavigation() {
     // Profile Button
 
     profileWrapper = document.createElement("div");
-    profileWrapper.className = "auth-profile-wrapper";
+    profileWrapper.className = "relative";
 
     profileButton = document.createElement("button");
+
     profileButton.type = "button";
-    profileButton.className = "auth-icon-button";
+    profileButton.className = "icon-button";
 
     profileButton.setAttribute("aria-label", "Open profile menu");
-
     profileButton.setAttribute("aria-expanded", "false");
     profileButton.setAttribute("aria-controls", "auth-profile-menu");
 
@@ -199,15 +233,14 @@ export function initAuthNavigation() {
 
     profileMenu.id = "auth-profile-menu";
     profileMenu.className = "auth-profile-menu";
+    profileMenu.hidden = true;
 
     profileMenu.setAttribute("role", "group");
     profileMenu.setAttribute("aria-label", "Profile actions");
 
-    profileMenu.hidden = true;
-
     const username = document.createElement("p");
 
-    username.className = "auth-profile-name";
+    username.className = "label-text mb-2 border-b border-text-light/30 pb-2";
     username.textContent = session.name || "Student";
 
     const profileItem = createNavLink(
@@ -218,15 +251,7 @@ export function initAuthNavigation() {
 
     profileItem.addEventListener("click", closeProfileMenu);
 
-    const logoutButton = document.createElement("button");
-
-    logoutButton.type = "button";
-    logoutButton.className = "auth-profile-action";
-    logoutButton.textContent = "Log out";
-
-    logoutButton.addEventListener("click", logOut);
-
-    profileMenu.append(username, profileItem, logoutButton);
+    profileMenu.append(username, profileItem, createLogoutButton(logOut));
 
     profileWrapper.append(profileButton, profileMenu);
 
@@ -246,37 +271,7 @@ export function initAuthNavigation() {
       profileWrapper,
     );
 
-    // Load Credits Once
-
-    getProfile()
-      .then((profile) => {
-        if (
-          !creditsBadge.isConnected ||
-          getSession()?.accessToken !== session.accessToken
-        ) {
-          return;
-        }
-
-        const creditsText = Number.isFinite(profile.credits)
-          ? `${new Intl.NumberFormat("nb-NO").format(profile.credits)} credits`
-          : "Credits unavailable";
-
-        creditsBadge.textContent = creditsText;
-        mobileCredits.textContent = creditsText;
-      })
-      .catch((error) => {
-        if (
-          !creditsBadge.isConnected ||
-          getSession()?.accessToken !== session.accessToken
-        ) {
-          return;
-        }
-
-        console.error("Could not load credits:", error);
-
-        creditsBadge.textContent = "Credits unavailable";
-        mobileCredits.textContent = "Credits unavailable";
-      });
+    loadCredits(creditsBadge, session);
   }
 
   // Close Profile Menu
@@ -301,7 +296,6 @@ export function initAuthNavigation() {
   // Session Updates
 
   window.addEventListener("bidcamp:session-changed", updateNavigation);
-
   window.addEventListener("storage", updateNavigation);
 
   updateNavigation();

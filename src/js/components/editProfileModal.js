@@ -4,63 +4,80 @@ import { updateProfile } from "../api/profile.js";
 
 export function createEditProfileModal(profile, onSaved) {
   const dialog = document.createElement("dialog");
+
   dialog.className = "modal-dialog";
   dialog.setAttribute("aria-labelledby", "edit-profile-title");
 
   const form = document.createElement("form");
+
   form.className = "modal-form";
 
   form.innerHTML = `
-    <h2 id="edit-profile-title" class="modal-title">
+    <h2
+      id="edit-profile-title"
+      class="section-title modal-title text-xl font-bold"
+    >
       Edit profile
     </h2>
 
-    <div class="edit-profile-preview">
+    <div class="relative mb-3 h-32 overflow-hidden rounded-lg bg-primary/20">
       <img
-        class="edit-profile-banner-preview"
+        class="h-full w-full object-cover"
         alt=""
         data-banner-preview
       >
       <img
-        class="edit-profile-avatar-preview"
+        class="avatar absolute bottom-3 left-3 size-16 border-2 border-cta bg-primary"
         alt=""
         data-avatar-preview
       >
     </div>
 
-    <label for="edit-profile-name">Username</label>
+    <label for="edit-profile-name" class="label-text">
+      Username
+    </label>
     <input
       id="edit-profile-name"
       name="name"
       type="text"
+      class="form-input read-only:cursor-not-allowed read-only:opacity-70"
       readonly
     >
 
-    <label for="edit-profile-bio">Bio</label>
+    <label for="edit-profile-bio" class="label-text">
+      Bio
+    </label>
     <textarea
       id="edit-profile-bio"
       name="bio"
+      class="form-input"
       rows="4"
       placeholder="Tell us about yourself..."
     ></textarea>
 
-    <label for="edit-profile-avatar">Profile picture URL</label>
+    <label for="edit-profile-avatar" class="label-text">
+      Profile picture URL
+    </label>
     <input
       id="edit-profile-avatar"
       name="avatarUrl"
       type="url"
+      class="form-input"
       placeholder="https://example.com/avatar.jpg"
     >
 
-    <label for="edit-profile-banner">Banner image URL</label>
+    <label for="edit-profile-banner" class="label-text">
+      Banner image URL
+    </label>
     <input
       id="edit-profile-banner"
       name="bannerUrl"
       type="url"
+      class="form-input"
       placeholder="https://example.com/banner.jpg"
     >
 
-    <p class="modal-hint">
+    <p class="text-xs text-text-light/80">
       Images must have a public URL.
       Leave an image field empty to keep the current image.
     </p>
@@ -92,12 +109,21 @@ export function createEditProfileModal(profile, onSaved) {
 
   dialog.append(form);
 
-  // Existing Profile Data
+  // Form Elements
 
   const nameInput = form.querySelector('[name="name"]');
   const bioInput = form.querySelector('[name="bio"]');
   const avatarInput = form.querySelector('[name="avatarUrl"]');
   const bannerInput = form.querySelector('[name="bannerUrl"]');
+
+  const bannerPreview = form.querySelector("[data-banner-preview]");
+  const avatarPreview = form.querySelector("[data-avatar-preview]");
+
+  const feedback = form.querySelector(".modal-feedback");
+  const saveButton = form.querySelector("[data-save]");
+  const cancelButton = form.querySelector("[data-cancel]");
+
+  // Existing Profile Data
 
   nameInput.value = profile.name || "";
   bioInput.value = profile.bio || "";
@@ -106,9 +132,17 @@ export function createEditProfileModal(profile, onSaved) {
 
   // Image Previews
 
-  const bannerPreview = form.querySelector("[data-banner-preview]");
+  bannerPreview.addEventListener(
+    "error",
+    () => {
+      bannerPreview.src = "/images/background.png";
+    },
+    { once: true },
+  );
 
-  const avatarPreview = form.querySelector("[data-avatar-preview]");
+  avatarPreview.addEventListener("error", () => {
+    avatarPreview.hidden = true;
+  });
 
   bannerPreview.src = profile.banner?.url || "/images/background.png";
 
@@ -117,12 +151,6 @@ export function createEditProfileModal(profile, onSaved) {
   } else {
     avatarPreview.hidden = true;
   }
-
-  // Buttons
-
-  const feedback = form.querySelector(".modal-feedback");
-  const saveButton = form.querySelector("[data-save]");
-  const cancelButton = form.querySelector("[data-cancel]");
 
   // Close Modal
 
@@ -134,10 +162,6 @@ export function createEditProfileModal(profile, onSaved) {
     if (saveButton.disabled) {
       event.preventDefault();
     }
-  });
-
-  dialog.addEventListener("close", () => {
-    feedback.textContent = "";
   });
 
   // Save Profile
@@ -157,7 +181,7 @@ export function createEditProfileModal(profile, onSaved) {
       bio,
     };
 
-    // Only update images when a new URL is provided
+    // Only Update Images When a New URL Is Provided
 
     if (avatarUrl && avatarUrl !== profile.avatar?.url) {
       changes.avatar = {
@@ -173,24 +197,34 @@ export function createEditProfileModal(profile, onSaved) {
       };
     }
 
+    // Loading
+
     saveButton.disabled = true;
     cancelButton.disabled = true;
     saveButton.textContent = "Saving...";
 
+    form.setAttribute("aria-busy", "true");
+
+    feedback.textContent = "Saving your profile...";
+
     try {
       await updateProfile(changes);
-
       await onSaved();
 
       dialog.close();
     } catch (error) {
       console.error("Could not update profile:", error);
 
-      feedback.textContent = error.message || "Could not save profile changes.";
+      feedback.textContent =
+        error instanceof Error
+          ? error.message
+          : "Could not save profile changes.";
     } finally {
       saveButton.disabled = false;
       cancelButton.disabled = false;
       saveButton.textContent = "Save changes";
+
+      form.removeAttribute("aria-busy");
     }
   });
 

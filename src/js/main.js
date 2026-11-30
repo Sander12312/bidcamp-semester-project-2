@@ -20,6 +20,7 @@ function initListings() {
   const searchInput = document.querySelector("#auction-search");
   const categorySelect = document.querySelector("#auction-category");
   const sortSelect = document.querySelector("#auction-sort");
+
   const categoryWrapper = document.querySelector("#auction-category-wrapper");
   const filterButton = document.querySelector("#auction-filter-button");
 
@@ -47,6 +48,14 @@ function initListings() {
     categorySelect.value = selectedCategory;
   }
 
+  // Loading Feedback
+
+  function showLoading(message) {
+    status.hidden = false;
+    status.textContent = message;
+    grid.replaceChildren();
+  }
+
   // Load Auctions
 
   async function loadListings() {
@@ -55,9 +64,7 @@ function initListings() {
     const controller = new AbortController();
     activeController = controller;
 
-    status.hidden = false;
-    status.textContent = "Loading auctions...";
-    grid.replaceChildren();
+    showLoading("Loading auctions...");
 
     try {
       const { listings, totalCount, categories } = await getListings(
@@ -88,10 +95,10 @@ function initListings() {
 
       // Empty State
 
+      status.hidden = listings.length > 0;
+
       if (listings.length === 0) {
         status.textContent = "No auctions found.";
-      } else {
-        status.hidden = true;
       }
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -112,41 +119,31 @@ function initListings() {
     clearTimeout(searchTimeout);
     activeController?.abort();
 
-    status.hidden = false;
-    status.textContent = "Searching auctions...";
-    grid.replaceChildren();
+    showLoading("Searching auctions...");
 
     searchTimeout = setTimeout(loadListings, 350);
   });
 
-  // Category Filter
+  // Category and Sort Filters
 
-  categorySelect.addEventListener("change", () => {
+  function handleFilterChange() {
     clearTimeout(searchTimeout);
     loadListings();
-  });
+  }
 
-  // Sort Auctions
-
-  sortSelect.addEventListener("change", () => {
-    clearTimeout(searchTimeout);
-    loadListings();
-  });
+  categorySelect.addEventListener("change", handleFilterChange);
+  sortSelect.addEventListener("change", handleFilterChange);
 
   // Mobile Category Filter
 
   if (categoryWrapper && filterButton) {
-    filterButton.setAttribute("aria-controls", "auction-category-wrapper");
-
     const mobileView = window.matchMedia("(max-width: 767px)");
 
     function syncFilterState() {
-      filterButton.setAttribute(
-        "aria-expanded",
-        String(
-          !mobileView.matches || !categoryWrapper.classList.contains("hidden"),
-        ),
-      );
+      const isExpanded =
+        !mobileView.matches || !categoryWrapper.classList.contains("hidden");
+
+      filterButton.setAttribute("aria-expanded", String(isExpanded));
     }
 
     filterButton.addEventListener("click", () => {

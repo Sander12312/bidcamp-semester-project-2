@@ -5,66 +5,87 @@ import { CATEGORIES } from "../constants/categories.js";
 
 export function createListingModal(onCreated) {
   const dialog = document.createElement("dialog");
+
   dialog.className = "modal-dialog";
   dialog.setAttribute("aria-labelledby", "new-listing-title");
 
   const form = document.createElement("form");
+
   form.className = "modal-form";
 
   form.innerHTML = `
-    <h2 id="new-listing-title" class="modal-title">
+    <h2
+      id="new-listing-title"
+      class="section-title modal-title text-xl font-bold"
+    >
       Create new listing
     </h2>
 
-    <label for="listing-title">Title</label>
+    <label for="listing-title" class="label-text">Title</label>
     <input
       id="listing-title"
       name="title"
       type="text"
+      class="form-input"
       placeholder="What are you selling?"
       required
     >
 
-    <label for="listing-description">Description</label>
+    <label for="listing-description" class="label-text">
+      Description
+    </label>
     <textarea
       id="listing-description"
       name="description"
+      class="form-input"
       rows="4"
       placeholder="Describe your item..."
     ></textarea>
 
-    <label for="listing-category">Category</label>
+    <label for="listing-category" class="label-text">
+      Category
+    </label>
     <select
       id="listing-category"
       name="category"
+      class="form-input"
       required
     ></select>
 
-    <label for="listing-image">Image URL (optional)</label>
+    <label for="listing-image" class="label-text">
+      Image URL (optional)
+    </label>
     <input
       id="listing-image"
       name="imageUrl"
       type="url"
+      class="form-input"
       placeholder="https://example.com/image.jpg"
     >
 
-    <label for="listing-image-alt">Image description</label>
+    <label for="listing-image-alt" class="label-text">
+      Image description
+    </label>
     <input
       id="listing-image-alt"
       name="imageAlt"
       type="text"
+      class="form-input"
       placeholder="Describe the image"
     >
 
-    <label for="listing-end">Auction ends</label>
+    <label for="listing-end" class="label-text">
+      Auction ends
+    </label>
     <input
       id="listing-end"
       name="endsAt"
       type="datetime-local"
+      class="form-input"
       required
     >
 
-    <p class="modal-hint">
+    <p class="text-xs text-text-light/80">
       Images must have a public URL.
     </p>
 
@@ -95,27 +116,22 @@ export function createListingModal(onCreated) {
 
   dialog.append(form);
 
-  // Categories
-
-  const categorySelect = form.querySelector("#listing-category");
-
-  const placeholder = new Option("Choose category", "");
-  placeholder.disabled = true;
-  placeholder.selected = true;
-
-  categorySelect.append(placeholder);
-
-  CATEGORIES.forEach((category) => {
-    const option = new Option(category, category);
-    categorySelect.append(option);
-  });
-
   // Form Elements
 
+  const categorySelect = form.querySelector("#listing-category");
   const feedback = form.querySelector(".modal-feedback");
-
   const saveButton = form.querySelector("[data-save]");
   const cancelButton = form.querySelector("[data-cancel]");
+
+  // Categories
+
+  const placeholder = new Option("Choose category", "", true, true);
+
+  placeholder.disabled = true;
+
+  const options = CATEGORIES.map((category) => new Option(category, category));
+
+  categorySelect.append(placeholder, ...options);
 
   // Close Modal
 
@@ -173,11 +189,17 @@ export function createListingModal(onCreated) {
       endsAt,
     };
 
-    // Save to Noroff API
+    // Loading
 
     saveButton.disabled = true;
     cancelButton.disabled = true;
     saveButton.textContent = "Creating...";
+
+    form.setAttribute("aria-busy", "true");
+
+    feedback.textContent = "Creating your listing...";
+
+    // Save to Noroff API
 
     try {
       await createListing(listingData);
@@ -187,11 +209,16 @@ export function createListingModal(onCreated) {
     } catch (error) {
       console.error("Could not create listing:", error);
 
-      feedback.textContent = error.message || "Could not create the listing.";
+      feedback.textContent =
+        error instanceof Error
+          ? error.message
+          : "Could not create the listing.";
     } finally {
       saveButton.disabled = false;
       cancelButton.disabled = false;
       saveButton.textContent = "Create listing";
+
+      form.removeAttribute("aria-busy");
     }
   });
 

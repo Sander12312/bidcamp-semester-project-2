@@ -1,80 +1,151 @@
-/* Header and Navigation */
+/* Shared Components */
 
-.site-header {
-  @apply bg-primary text-text-light;
+@layer components {
+  /* Cards */
+
+  .card {
+    @apply min-w-0 overflow-hidden rounded-lg bg-card;
+  }
+
+  /* Badges */
+
+  .category-badge {
+    @apply inline-flex w-fit max-w-full rounded-full;
+  }
+
+  .status-badge {
+    @apply inline-flex items-center justify-center
+      rounded-full text-xs font-semibold;
+  }
+
+  .credits-badge {
+    @apply inline-flex shrink-0 items-center
+      justify-center whitespace-nowrap rounded-full
+      bg-cta font-bold text-text-dark;
+  }
+
+  /* Avatars */
+
+  .avatar {
+    @apply shrink-0 rounded-full object-cover;
+  }
+
+  .avatar-fallback {
+    @apply inline-flex items-center justify-center
+      bg-primary font-bold text-text-light;
+  }
+
+  /* Image Placeholders */
+
+  .image-placeholder {
+    @apply flex items-center justify-center
+      overflow-hidden text-center;
+  }
+
+  /* Icons */
+
+  .icon,
+  .listing-icon {
+    @apply size-4 shrink-0;
+  }
+
+  /* Tabs */
+
+  .tabs {
+    @apply grid grid-cols-2 overflow-hidden rounded-md;
+  }
+
+  .tab {
+    @apply text-center text-sm font-bold text-text-light;
+  }
+
+  .tab-active {
+    @apply bg-primary;
+  }
+
+  /* Form Controls */
+
+  .form-input {
+    @apply w-full rounded-md bg-text-light
+      px-3 py-2.5 text-text-dark
+      focus-visible:outline-2
+      focus-visible:outline-cta;
+  }
+
+  .auction-control {
+    @apply w-full rounded-lg bg-primary/20
+      px-4 py-3 text-text-dark
+      focus-visible:outline-2
+      focus-visible:outline-primary;
+  }
+
+  /* Buttons */
+
+  .btn {
+    @apply inline-flex min-h-11 items-center
+      justify-center rounded-md border
+      px-5 py-2.5 text-base font-bold
+      transition-colors duration-200
+      focus-visible:outline-2
+      focus-visible:outline-offset-2
+      focus-visible:outline-cta;
+  }
+
+  .btn-outline-light {
+    @apply border-text-light bg-transparent text-text-light
+      hover:border-cta hover:bg-cta hover:text-text-dark;
+  }
+
+  .btn-cta {
+    @apply border-cta bg-cta text-text-dark
+      hover:border-text-light hover:bg-transparent
+      hover:text-text-light;
+  }
+
+  .btn-danger {
+    @apply border-warning bg-warning text-text-light
+      hover:border-warning hover:bg-warning/90
+      hover:text-text-light;
+  }
+
+  .icon-button {
+    @apply inline-flex size-11 items-center justify-center
+      rounded-md text-text-light
+      transition-opacity duration-200
+      hover:opacity-80
+      focus-visible:outline-2
+      focus-visible:outline-offset-2
+      focus-visible:outline-cta
+      disabled:cursor-not-allowed
+      disabled:opacity-70;
+  }
 }
 
-.site-nav {
-  @apply mx-auto flex w-full max-w-6xl items-center
-    justify-between gap-4 px-4 py-4 md:px-8;
-}
+/* Navigation Links */
 
-.nav-links {
-  @apply hidden items-center gap-6 md:flex;
-}
-
-.nav-actions {
-  @apply hidden items-center gap-3 md:flex;
+.nav-links a,
+.mobile-menu a {
+  @apply text-base font-medium
+    transition-opacity duration-200
+    hover:opacity-80
+    focus-visible:outline-2
+    focus-visible:outline-cta;
 }
 
 .nav-links a {
-  @apply text-base font-medium text-text-light
-    transition-opacity duration-200;
-}
-
-.nav-links a:hover {
-  @apply opacity-80;
+  @apply text-text-light focus-visible:outline-offset-4;
 }
 
 .nav-links a[aria-current="page"] {
   @apply underline decoration-cta underline-offset-4;
 }
 
-.nav-links a:focus-visible {
-  @apply outline-2 outline-offset-4 outline-cta;
-}
-
-/* Buttons */
-
-.btn {
-  @apply inline-flex min-h-11 items-center justify-center
-    rounded-md border px-5 py-2.5 text-base font-bold
-    transition-colors duration-200;
-}
-
-.btn-outline-light {
-  @apply border-text-light bg-transparent text-text-light;
-}
-
-.btn-outline-light:hover {
-  @apply border-cta bg-cta text-text-dark;
-}
-
-.btn-cta {
-  @apply border-cta bg-cta text-text-dark;
-}
-
-.btn-cta:hover {
-  @apply border-text-light bg-transparent text-text-light;
-}
-
-.btn:focus-visible {
-  @apply outline-2 outline-offset-2 outline-cta;
-}
-
 /* Mobile Navigation */
 
-.menu-toggle {
-  @apply inline-flex h-11 w-11 items-center justify-center
-    rounded-md text-2xl transition-opacity duration-200
-    hover:opacity-80 focus-visible:outline-2
-    focus-visible:outline-offset-2 focus-visible:outline-cta
-    md:hidden;
-}
-
 .mobile-menu {
-  @apply fixed top-0 right-0 z-50 h-dvh w-56 max-w-full
-    bg-primary p-4 text-text-light shadow-xl md:hidden;
+  @apply fixed top-0 right-0 z-50 h-dvh
+    w-56 max-w-full bg-primary p-4
+    text-text-light shadow-xl md:hidden;
 
   transform: translateX(100%);
   visibility: hidden;
@@ -93,46 +164,21 @@
     visibility 0s;
 }
 
-.mobile-menu-close {
-  @apply ml-auto flex h-11 w-11 items-center justify-center
-    rounded-md text-3xl focus-visible:outline-2
-    focus-visible:outline-cta;
-}
-
-.mobile-menu ul {
-  @apply mt-6 flex flex-col items-center gap-3;
-}
-
 .mobile-menu a {
   @apply inline-block rounded-md px-3 py-2
-    text-base font-medium transition-opacity duration-200
-    hover:opacity-80 focus-visible:outline-2
-    focus-visible:outline-offset-2 focus-visible:outline-cta;
+    focus-visible:outline-offset-2;
 }
 
 /* Search and Filters */
 
-.auction-control {
-  @apply w-full rounded-lg bg-primary/20 px-4 py-3
-    text-text-dark focus-visible:outline-2
-    focus-visible:outline-primary;
-}
-
-.auction-search {
-  @apply pl-10 placeholder:text-text-dark/60;
-}
-
-.auction-search-icon {
-  @apply pointer-events-none absolute top-1/2 left-3
-    size-5 -translate-y-1/2 text-text-dark/60;
-}
-
 .auction-filter-button {
-  @apply inline-flex min-h-11 items-center justify-center
-    gap-2 rounded-lg bg-primary px-4 py-3
-    font-semibold text-text-light
+  @apply inline-flex min-h-11 items-center
+    justify-center gap-2 rounded-lg
+    bg-primary px-4 py-3 font-semibold
+    text-text-light
     transition-opacity duration-200
-    hover:opacity-90 focus-visible:outline-2
+    hover:opacity-90
+    focus-visible:outline-2
     focus-visible:outline-offset-2
     focus-visible:outline-primary;
 }
@@ -140,8 +186,7 @@
 /* Auction Cards */
 
 .listing-card {
-  @apply relative flex min-w-0 flex-col overflow-hidden
-    rounded-lg bg-card;
+  @apply relative flex flex-col;
 
   box-shadow: 0 3px 4px rgb(0 0 0 / 18%);
 }
@@ -150,78 +195,22 @@
   @apply aspect-[4/3] w-full bg-primary/10 object-cover;
 }
 
-.listing-card-placeholder {
-  @apply flex flex-col items-center justify-center gap-2
-    bg-primary/10 px-2 text-center text-primary/70;
-}
-
-.listing-card-title {
-  @apply mx-2 mt-2 line-clamp-2 text-text-dark;
-}
-
-.listing-card-category {
-  @apply mx-2 mt-1 w-fit max-w-[90%] truncate
-    rounded-full bg-primary/30 px-2 py-1 text-text-dark;
-}
-
-.listing-card-bid {
-  @apply mx-2 mt-2 flex items-center gap-1 text-text-dark;
-}
-
-.listing-card-bid-label {
-  @apply mx-2 mt-0.5 pl-5 text-text-dark;
-}
-
-.listing-card-time {
-  @apply mx-2 mb-3 mt-auto flex items-center gap-1
-    pt-3 text-warning;
-}
-
 .listing-card-clock-icon {
   @apply text-primary;
 }
 
-.listing-icon {
-  @apply size-4 shrink-0;
-}
-
-/* View Details */
+/* View Details - Mobile First */
 
 .listing-card-view-details {
-  @apply mt-3 mb-4 hidden min-h-8 self-center
-    items-center justify-center rounded-full border-2
-    border-primary bg-transparent px-4 py-1.5
-    text-primary transition-colors duration-200
-    hover:border-transparent hover:bg-primary/30
-    hover:text-text-dark focus-visible:outline-2
-    focus-visible:outline-offset-2
-    focus-visible:outline-primary md:inline-flex;
+  @apply absolute inset-0 z-10 block
+    h-full w-full opacity-0;
 }
 
-/* Make the entire card clickable */
+/* Make the Entire Card Clickable */
 
 .listing-card-view-details::after {
   content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-/* Invisible full-card link on mobile */
-
-@media (max-width: 767px) {
-  .listing-card-view-details {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    opacity: 0;
-    z-index: 1;
-  }
+  @apply absolute inset-0 z-[1];
 }
 
 /* Keyboard Accessibility */
@@ -231,18 +220,40 @@
   outline-offset: 2px;
 }
 
-/* Accessibility */
+/* Tablet and Desktop */
+
+@media (min-width: 768px) {
+  .auction-filters {
+    grid-template-columns: 2fr 1fr 1fr auto;
+  }
+
+  .listing-card-view-details {
+    @apply static z-auto mt-3 mb-4 inline-flex
+      h-auto min-h-8 w-auto self-center
+      items-center justify-center
+      rounded-full border-2 border-primary
+      bg-transparent px-4 py-1.5
+      text-primary opacity-100
+      transition-colors duration-200
+      hover:border-transparent
+      hover:bg-primary/30 hover:text-text-dark
+      focus-visible:outline-2
+      focus-visible:outline-offset-2
+      focus-visible:outline-primary;
+  }
+}
+
+/* Reduced Motion */
 
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu,
-  .btn,
+  .mobile-menu a,
   .nav-links a,
-  .menu-toggle,
+  .btn,
+  .icon-button,
   .auction-filter-button,
   .listing-card-view-details,
-  .auth-icon-button,
-  .auth-profile-action,
-  .auth-mobile-logout {
+  .auth-profile-action {
     transition: none;
   }
 }

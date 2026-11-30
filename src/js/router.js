@@ -12,6 +12,14 @@ export function initRouter() {
 
   const supportedPaths = ["/", "/explore", "/login", "/register", "/profile"];
 
+  const pageTitles = {
+    "/": "Online Auctions",
+    "/explore": "Explore",
+    "/login": "Log in",
+    "/register": "Register",
+    "/profile": "My Profile",
+  };
+
   // Render Current Page
 
   function renderPage() {
@@ -24,30 +32,27 @@ export function initRouter() {
       path = "/login";
     }
 
-    const isLoginPage = path === "/login";
-    const isRegisterPage = path === "/register";
-    const isProfilePage = path === "/profile";
-
-    // Details Page
-
     const isDetailsPage = path.startsWith("/listing/");
-    const listingId = isDetailsPage ? path.slice("/listing/".length) : null;
-
     const isDynamicPage =
-      isLoginPage || isRegisterPage || isProfilePage || isDetailsPage;
+      path === "/login" ||
+      path === "/register" ||
+      path === "/profile" ||
+      isDetailsPage;
 
     homePage.hidden = isDynamicPage;
     authPage.hidden = !isDynamicPage;
 
     // Render Page Content
 
-    if (isLoginPage) {
+    if (path === "/login") {
       authPage.replaceChildren(createLoginPage());
-    } else if (isRegisterPage) {
+    } else if (path === "/register") {
       authPage.replaceChildren(createRegisterPage());
-    } else if (isProfilePage) {
+    } else if (path === "/profile") {
       authPage.replaceChildren(createProfilePage());
     } else if (isDetailsPage) {
+      const listingId = path.slice("/listing/".length);
+
       authPage.replaceChildren(createDetailsPage(listingId));
     } else {
       authPage.replaceChildren();
@@ -68,14 +73,6 @@ export function initRouter() {
     });
 
     // Update Document Title
-
-    const pageTitles = {
-      "/": "Online Auctions",
-      "/explore": "Explore",
-      "/login": "Log in",
-      "/register": "Register",
-      "/profile": "My Profile",
-    };
 
     const pageTitle = isDetailsPage
       ? "Auction Details"
@@ -106,9 +103,6 @@ export function initRouter() {
     }
 
     const url = new URL(link.href);
-
-    // Allow Details Page Links
-
     const isDetailsLink = url.pathname.startsWith("/listing/");
 
     if (
@@ -130,7 +124,9 @@ export function initRouter() {
 
     if (url.pathname !== window.location.pathname) {
       window.history.pushState({}, "", url.pathname);
+
       renderPage();
+
       window.scrollTo(0, 0);
     }
   });
@@ -139,19 +135,18 @@ export function initRouter() {
 
   window.addEventListener("popstate", renderPage);
 
-  // Protect Profile After Logout
+  // Handle Session Changes
 
-  window.addEventListener("bidcamp:session-changed", () => {
+  function handleSessionChange() {
     if (window.location.pathname === "/profile") {
       renderPage();
     }
-  });
+  }
 
-  window.addEventListener("storage", () => {
-    if (window.location.pathname === "/profile") {
-      renderPage();
-    }
-  });
+  window.addEventListener("bidcamp:session-changed", handleSessionChange);
+  window.addEventListener("storage", handleSessionChange);
+
+  // Initial Page
 
   renderPage();
 }

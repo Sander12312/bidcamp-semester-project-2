@@ -1,7 +1,43 @@
-const API_URL = "https://v2.api.noroff.dev/auction/listings";
-
 import { getSession } from "../auth/session.js";
 import { CATEGORIES } from "../constants/categories.js";
+
+const API_URL = "https://v2.api.noroff.dev/auction/listings";
+
+// Authentication Headers
+
+function getAuthHeaders(message = "You must be logged in.") {
+  const session = getSession();
+  const apiKey = import.meta.env.VITE_NOROFF_API_KEY;
+
+  if (!session?.accessToken) {
+    throw new Error(message);
+  }
+
+  if (!apiKey) {
+    throw new Error("Noroff API key is missing.");
+  }
+
+  return {
+    Authorization: `Bearer ${session.accessToken}`,
+    "X-Noroff-API-Key": apiKey,
+  };
+}
+
+// API Response
+
+async function handleResponse(response, errorMessage) {
+  const result = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(result?.errors?.[0]?.message || errorMessage);
+  }
+
+  if (!result?.data) {
+    throw new Error("Unexpected response from the auction API.");
+  }
+
+  return result.data;
+}
 
 // Categories
 
@@ -95,10 +131,11 @@ const CATEGORY_KEYWORDS = {
   ],
 };
 
-// Categorize listings
+// Categorize Listings
 
 function getListingCategory(listing) {
   const tags = Array.isArray(listing.tags) ? listing.tags : [];
+
   const selectedCategory = CATEGORIES.find((category) =>
     tags.some(
       (tag) =>
@@ -130,11 +167,12 @@ function getListingCategory(listing) {
   return "Other";
 }
 
-// Fetch listings
+// Fetch Listings
 
 export async function getListings(searchTerm = "", signal, options = {}) {
   const activeListings = [];
   const pageSize = 100;
+
   let page = 1;
 
   while (true) {
@@ -147,7 +185,9 @@ export async function getListings(searchTerm = "", signal, options = {}) {
       sortOrder: "desc",
     });
 
-    const response = await fetch(`${API_URL}?${params.toString()}`, { signal });
+    const response = await fetch(`${API_URL}?${params.toString()}`, {
+      signal,
+    });
 
     if (!response.ok) {
       throw new Error(`Failed to fetch listings: ${response.status}`);
@@ -159,7 +199,7 @@ export async function getListings(searchTerm = "", signal, options = {}) {
       throw new Error("Unexpected response from the auction API.");
     }
 
-    // Keep active auctions
+    // Keep Active Auctions
 
     const now = Date.now();
 
@@ -178,7 +218,7 @@ export async function getListings(searchTerm = "", signal, options = {}) {
     page++;
   }
 
-  // Search and filter
+  // Search and Filter
 
   const query = searchTerm.trim().toLowerCase();
   const selectedCategory = options.category ?? "";
@@ -196,7 +236,7 @@ export async function getListings(searchTerm = "", signal, options = {}) {
     return matchesSearch && matchesCategory;
   });
 
-  // Sort
+  // Sort Listings
 
   matches.sort((a, b) => {
     const dateA = new Date(a.created).getTime();
@@ -215,19 +255,10 @@ export async function getListings(searchTerm = "", signal, options = {}) {
   };
 }
 
-/* Create Listing */
+// Create Listing
 
 export async function createListing(listing) {
-  const session = getSession();
-  const apiKey = import.meta.env.VITE_NOROFF_API_KEY;
-
-  if (!session?.accessToken) {
-    throw new Error("You must be logged in.");
-  }
-
-  if (!apiKey) {
-    throw new Error("Noroff API key is missing.");
-  }
+  const headers = getAuthHeaders();
 
   // Validate Required Fields
 
@@ -251,42 +282,22 @@ export async function createListing(listing) {
     endsAt: endDate.toISOString(),
   };
 
-  // Send Listing to Noroff
-
-  const response = await fetch("https://v2.api.noroff.dev/auction/listings", {
+  const response = await fetch(API_URL, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${session.accessToken}`,
-      "X-Noroff-API-Key": apiKey,
+      ...headers,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(listingData),
   });
 
-  const result = await response.json();
-
-  if (!response.ok) {
-    const message = result.errors?.[0]?.message || "Could not create listing.";
-
-    throw new Error(message);
-  }
-
-  return result.data;
+  return handleResponse(response, "Could not create listing.");
 }
 
-/* Update Listing */
+// Update Listing
 
 export async function updateListing(id, changes) {
-  const session = getSession();
-  const apiKey = import.meta.env.VITE_NOROFF_API_KEY;
-
-  if (!session?.accessToken) {
-    throw new Error("You must be logged in.");
-  }
-
-  if (!apiKey) {
-    throw new Error("Noroff API key is missing.");
-  }
+  const headers = getAuthHeaders();
 
   if (!id) {
     throw new Error("Listing ID is missing.");
@@ -295,42 +306,27 @@ export async function updateListing(id, changes) {
   const response = await fetch(`${API_URL}/${encodeURIComponent(id)}`, {
     method: "PUT",
     headers: {
-      Authorization: `Bearer ${session.accessToken}`,
-      "X-Noroff-API-Key": apiKey,
+      ...headers,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(changes),
   });
 
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.errors?.[0]?.message || "Could not update listing.");
-  }
-
-  return result.data;
+  return handleResponse(response, "Could not update listing.");
 }
 
-/* Delete Listing */
+// Delete Listing
 
 export async function deleteListing(id) {
-  const session = getSession();
-  const apiKey = import.meta.env.VITE_NOROFF_API_KEY;
+  const headers = getAuthHeaders();
 
-  if (!session?.accessToken) {
-    throw new Error("You must be logged in.");
-  }
-
-  if (!apiKey) {
-    throw new Error("Noroff API key is missing.");
+  if (!id) {
+    throw new Error("Listing ID is missing.");
   }
 
   const response = await fetch(`${API_URL}/${encodeURIComponent(id)}`, {
     method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${session.accessToken}`,
-      "X-Noroff-API-Key": apiKey,
-    },
+    headers,
   });
 
   if (!response.ok) {
@@ -338,7 +334,7 @@ export async function deleteListing(id) {
   }
 }
 
-/* Get Single Listing */
+// Get Single Listing
 
 export async function getListingById(id) {
   if (!id) {
@@ -349,32 +345,13 @@ export async function getListingById(id) {
     `${API_URL}/${encodeURIComponent(id)}?_seller=true&_bids=true`,
   );
 
-  if (!response.ok) {
-    throw new Error(`Could not load auction: ${response.status}`);
-  }
-
-  const result = await response.json();
-
-  if (!result?.data) {
-    throw new Error("Auction data is missing.");
-  }
-
-  return result.data;
+  return handleResponse(response, "Could not load auction.");
 }
 
-/* Place Bid */
+// Place Bid
 
 export async function placeBid(id, amount) {
-  const session = getSession();
-  const apiKey = import.meta.env.VITE_NOROFF_API_KEY;
-
-  if (!session?.accessToken) {
-    throw new Error("You must be logged in to place a bid.");
-  }
-
-  if (!apiKey) {
-    throw new Error("Noroff API key is missing.");
-  }
+  const headers = getAuthHeaders("You must be logged in to place a bid.");
 
   if (!id) {
     throw new Error("Listing ID is missing.");
@@ -387,18 +364,11 @@ export async function placeBid(id, amount) {
   const response = await fetch(`${API_URL}/${encodeURIComponent(id)}/bids`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${session.accessToken}`,
-      "X-Noroff-API-Key": apiKey,
+      ...headers,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ amount }),
   });
 
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.errors?.[0]?.message || "Could not place bid.");
-  }
-
-  return result.data;
+  return handleResponse(response, "Could not place bid.");
 }

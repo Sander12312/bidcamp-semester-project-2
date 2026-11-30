@@ -1,8 +1,4 @@
-/* Profile Page */
-
-.profile-section {
-  @apply py-5 md:py-8;
-}
+/* Profile Layout */
 
 .profile-layout,
 .profile-listings-section {
@@ -15,7 +11,11 @@
   @apply relative h-40 overflow-hidden
     rounded-lg bg-modal md:h-52;
 
-  background-image: linear-gradient(120deg, #3a1a3b, #7b0b7d);
+  background-image: linear-gradient(
+    120deg,
+    var(--color-modal),
+    var(--color-primary)
+  );
 }
 
 .profile-banner-image {
@@ -37,29 +37,6 @@
     md:right-8 md:bottom-5 md:left-8;
 }
 
-.profile-avatar,
-.profile-avatar-fallback {
-  @apply flex size-20 shrink-0 items-center
-    justify-center rounded-full border-2
-    border-cta object-cover md:size-24;
-}
-
-.profile-avatar-fallback {
-  @apply bg-primary text-3xl font-bold
-    uppercase text-text-light;
-}
-
-.profile-banner-identity {
-  @apply flex min-w-0 flex-col
-    items-start gap-1;
-}
-
-.profile-banner-name {
-  @apply max-w-full break-words
-    text-xl font-bold text-text-light
-    md:hidden;
-}
-
 .profile-edit-button {
   @apply rounded-full bg-primary px-3 py-1
     text-xs font-semibold text-text-light;
@@ -76,64 +53,22 @@
     md:grid md:grid-cols-2 md:gap-10;
 }
 
-.profile-about {
-  @apply min-w-0;
-}
-
-.profile-name {
-  @apply hidden text-2xl font-bold
-    text-text-dark md:block;
-}
-
-.profile-bio {
-  @apply whitespace-pre-line text-sm
-    leading-relaxed text-text-dark
-    md:mt-2;
-}
-
 /* Credits */
 
 .profile-credit-panel {
   @apply flex flex-col items-center gap-3
-    rounded-lg bg-cta/60 p-5
-    text-text-dark
+    rounded-lg bg-cta/60 p-5 text-text-dark
     md:items-start md:justify-center
     md:rounded-none md:border-l-2
     md:border-text-dark md:bg-transparent
     md:pl-10;
 }
 
-.profile-credit-title {
-  @apply text-xl font-bold;
-}
+/* Profile Tabs */
 
-.profile-credits-badge {
-  @apply gap-2 px-5;
-}
-
-.profile-credit-coin {
-  @apply inline-flex size-5 shrink-0
-    items-center justify-center
-    rounded-full border-2
-    border-text-dark
-    text-xs font-bold;
-}
-
-/* Listings Section */
-
-.profile-listings-section {
-  @apply mt-8 pb-10 md:mt-12;
-}
-
-/* Reuse Login/Register Tab Styles */
-
-.auth-tabs.profile-tabs {
-  @apply mb-6 w-fit bg-primary;
-}
-
-.profile-tabs .auth-tab {
+.profile-tabs .tab {
   @apply cursor-pointer px-5 py-2
-    text-sm font-semibold text-text-light/70
+    font-semibold text-text-light/70
     transition-colors duration-200
     hover:text-text-light
     focus-visible:outline-2
@@ -141,19 +76,8 @@
     focus-visible:outline-cta;
 }
 
-.profile-tabs .auth-tab-active {
+.profile-tabs .tab-active {
   @apply bg-fuchsia-600 text-text-light;
-}
-
-/* Listings Toolbar */
-
-.profile-listings-toolbar {
-  @apply mb-6 flex items-center
-    justify-center md:justify-between;
-}
-
-.profile-listings-toolbar .profile-tabs {
-  @apply mx-auto mb-0 md:mx-0;
 }
 
 /* New Listing Buttons */
@@ -177,47 +101,35 @@
   @apply hidden md:inline-flex;
 }
 
-/* Shared Loading And Error Message */
+/* Profile Grids */
 
-.profile-listings-status {
-  @apply py-6 text-center
-    text-sm text-text-dark;
+.profile-listings-grid,
+.profile-bids-list {
+  @apply grid grid-cols-2 gap-3;
 }
 
-.profile-listings-status[hidden] {
-  display: none;
+.profile-listings-grid {
+  @apply sm:gap-4 md:grid-cols-4;
 }
 
-/* Hide Inactive Tab Content */
+.profile-bids-list {
+  @apply md:flex md:flex-col;
+}
 
 .profile-listings-grid[hidden],
 .profile-bids-list[hidden] {
   display: none;
 }
 
-/* My Listings - Product Grid */
+/* Clickable Cards */
 
-.profile-listings-grid {
-  @apply grid grid-cols-2 gap-3
-    sm:gap-4 md:grid-cols-4;
+.profile-listings-grid .listing-card-view-details,
+.profile-bid-details {
+  @apply absolute inset-0 z-10 block
+    m-0 h-full w-full border-0 p-0 opacity-0;
 }
 
-/* Clickable My Listings Cards */
-
-.profile-listings-grid .listing-card-view-details {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  z-index: 1;
-}
-
-/* Edit And Delete */
+/* Listing Actions */
 
 .profile-listing-actions {
   @apply relative z-20 mx-2 mt-2 mb-3
@@ -229,38 +141,18 @@
     px-1 py-1 text-xs leading-none;
 }
 
-.profile-listing-actions .profile-listing-edit {
-  @apply border-cta bg-cta text-text-dark
-    hover:border-cta hover:bg-cta/90
+.profile-listing-actions .btn-cta {
+  @apply hover:border-cta hover:bg-cta/90
     hover:text-text-dark;
 }
 
-.profile-listing-actions .profile-listing-delete {
-  @apply border-warning bg-warning text-text-light
-    hover:border-warning hover:bg-warning/90
-    hover:text-text-light;
-}
-
-/* My Bids - Separate Layout */
-
-.profile-bids-list {
-  @apply flex flex-col gap-3;
-}
-
-/* Bid Row - Mobile First */
+/* My Bids */
 
 .profile-bid-row {
-  @apply relative grid items-center gap-3
-    rounded-lg bg-card p-3
-    text-text-dark shadow-sm;
-
-  grid-template-columns: 72px minmax(0, 1fr);
-
-  grid-template-areas:
-    "image heading"
-    "image amount"
-    "image status"
-    ". link";
+  @apply relative flex flex-col items-start
+    gap-2 shadow-sm
+    md:grid md:items-center md:gap-4
+    md:overflow-visible md:p-4;
 }
 
 /* Bid Image */
@@ -268,59 +160,37 @@
 .profile-bid-image {
   grid-area: image;
 
-  @apply size-[72px] rounded-md
-    object-cover;
+  @apply aspect-[4/3] w-full bg-primary/10
+    object-cover
+    md:aspect-square md:size-20 md:rounded-md;
 }
 
-.profile-bid-placeholder {
-  @apply flex items-center justify-center
-    overflow-hidden px-1
-    text-center text-xs text-primary;
-}
+/* Bid Information */
 
-/* Product Title And Category */
+.profile-bid-heading,
+.profile-bid-amount {
+  @apply mx-2 flex min-w-0 flex-col
+    items-start gap-1 md:mx-0;
+}
 
 .profile-bid-heading {
   grid-area: heading;
-
-  @apply flex min-w-0 flex-col
-    items-start gap-1;
 }
-
-.profile-bid-title {
-  @apply break-words text-sm
-    font-bold leading-snug
-    sm:text-base;
-}
-
-.profile-bid-category {
-  @apply inline-flex max-w-full
-    rounded-full bg-primary/20
-    px-2 py-0.5 text-xs
-    text-primary;
-}
-
-/* Your Highest Bid */
 
 .profile-bid-amount {
   grid-area: amount;
 
-  @apply flex min-w-0 flex-col
-    items-start gap-1 text-sm;
+  @apply md:gap-2;
 }
 
-.profile-bid-amount .listing-icon {
-  @apply size-4 shrink-0;
-}
-
-/* Bid Status - Shared */
+/* Bid Status */
 
 .profile-bid-status {
   grid-area: status;
 
-  @apply inline-flex w-fit items-center
-    justify-center rounded-full
-    px-3 py-1 text-xs font-semibold;
+  @apply mx-2 mt-auto mb-3 self-stretch
+    px-3 py-1 text-center
+    md:m-0 md:w-fit md:self-auto;
 }
 
 .profile-bid-status--winning {
@@ -335,40 +205,24 @@
   @apply bg-primary/20 text-primary;
 }
 
-.profile-bid-status--expired {
-  @apply bg-text-dark/10 text-text-dark/70;
-}
-
+.profile-bid-status--expired,
 .profile-bid-status--unknown {
   @apply bg-text-dark/10 text-text-dark/70;
 }
 
-/* View Details */
-
-.profile-bid-details {
-  grid-area: link;
-
-  @apply inline-flex w-fit min-h-9
-    items-center justify-center
-    rounded-full border-2 border-primary
-    px-4 py-2 text-xs font-semibold
-    text-primary
-    transition-colors
-    hover:bg-primary hover:text-text-light
-    focus-visible:outline-2
-    focus-visible:outline-offset-2
-    focus-visible:outline-primary;
-}
-
-/* Make Entire Bid Row Clickable */
+/* Clickable Bid Card */
 
 .profile-bid-details::after {
   content: "";
-  position: absolute;
-  inset: 0;
+  @apply absolute inset-0;
 }
 
-/* My Bids - Desktop Rows */
+.profile-bid-row:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* My Bids - Tablet and Desktop */
 
 @media (min-width: 768px) {
   .profile-bid-row {
@@ -380,20 +234,22 @@
       auto;
 
     grid-template-areas: "image heading amount status link";
-
-    gap: 1rem;
-    padding: 1rem;
-  }
-
-  .profile-bid-image {
-    @apply size-20;
-  }
-
-  .profile-bid-amount {
-    @apply gap-2;
   }
 
   .profile-bid-details {
+    grid-area: link;
+
+    @apply static inline-flex h-auto
+      min-h-9 w-fit items-center
+      justify-center rounded-full
+      border-2 border-primary px-4 py-2
+      text-xs font-semibold text-primary
+      opacity-100 transition-colors
+      hover:bg-primary hover:text-text-light
+      focus-visible:outline-2
+      focus-visible:outline-offset-2
+      focus-visible:outline-primary;
+
     justify-self: end;
   }
 }
@@ -401,7 +257,8 @@
 /* Reduced Motion */
 
 @media (prefers-reduced-motion: reduce) {
-  .profile-tabs .auth-tab,
+  .profile-tabs .tab,
+  .profile-new-listing-button,
   .profile-bid-details {
     transition: none;
   }

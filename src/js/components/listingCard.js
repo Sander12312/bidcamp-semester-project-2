@@ -95,19 +95,13 @@ function getTimeRemaining(endsAt) {
   return `${days} ${days === 1 ? "day" : "days"} ${hours} hrs left`;
 }
 
-// Listing Card
+// Image Placeholder
 
-export function createListingCard(listing) {
-  const card = document.createElement("article");
-  card.className = "listing-card";
-
-  const titleText = listing.title || "Untitled auction";
-  const firstImage = listing.media?.[0];
-
-  // Image Placeholder
-
+function createImagePlaceholder() {
   const placeholder = document.createElement("div");
-  placeholder.className = "listing-card-image listing-card-placeholder";
+
+  placeholder.className =
+    "listing-card-image image-placeholder flex-col gap-2 px-2 text-primary/70";
 
   const imageIcon = document.createElementNS(SVG_NS, "svg");
 
@@ -116,6 +110,7 @@ export function createListingCard(listing) {
   imageIcon.setAttribute("stroke", "currentColor");
   imageIcon.setAttribute("stroke-width", "1.5");
   imageIcon.setAttribute("aria-hidden", "true");
+
   imageIcon.classList.add("size-8");
 
   const iconPath = document.createElementNS(SVG_NS, "path");
@@ -126,11 +121,25 @@ export function createListingCard(listing) {
 
   const placeholderText = document.createElement("span");
 
-  placeholderText.className = "listing-card-caption-text";
-
+  placeholderText.className = "caption-text text-[10px]";
   placeholderText.textContent = "No image available";
 
   placeholder.append(imageIcon, placeholderText);
+
+  return placeholder;
+}
+
+// Listing Card
+
+export function createListingCard(listing) {
+  const card = document.createElement("article");
+
+  card.className = "card listing-card text-text-dark";
+
+  const titleText = listing.title || "Untitled auction";
+  const firstImage = listing.media?.[0];
+
+  // Product Image
 
   if (firstImage?.url) {
     const image = document.createElement("img");
@@ -140,32 +149,30 @@ export function createListingCard(listing) {
     image.className = "listing-card-image";
     image.loading = "lazy";
 
-    image.addEventListener("error", () => image.replaceWith(placeholder), {
-      once: true,
-    });
+    image.addEventListener(
+      "error",
+      () => image.replaceWith(createImagePlaceholder()),
+      { once: true },
+    );
 
     card.append(image);
   } else {
-    card.append(placeholder);
+    card.append(createImagePlaceholder());
   }
 
   // Title and Category
 
   const title = document.createElement("h3");
 
-  title.className = "listing-card-title listing-card-title-text";
-
+  title.className = "card-title mx-2 mt-2 line-clamp-2 md:font-extrabold";
   title.textContent = titleText;
-
-  card.append(title);
 
   const category = document.createElement("span");
 
-  category.className = "listing-card-category listing-card-tag-text";
+  category.className =
+    "category-badge badge-text mx-2 mt-1 block max-w-[90%] truncate bg-primary/30 px-2 py-1 text-[10px] leading-none";
 
   category.textContent = listing.category || "Other";
-
-  card.append(category);
 
   // Highest Bid
 
@@ -173,7 +180,7 @@ export function createListingCard(listing) {
 
   const bidRow = document.createElement("div");
 
-  bidRow.className = "listing-card-bid listing-card-bid-text";
+  bidRow.className = "value-text mx-2 mt-2 flex items-center gap-1";
 
   const bidAmount = document.createElement("span");
 
@@ -183,29 +190,26 @@ export function createListingCard(listing) {
       : `${new Intl.NumberFormat("nb-NO").format(highestBid)} credits`;
 
   bidRow.append(createCoinIcon(), bidAmount);
-  card.append(bidRow);
 
   const bidCaption = document.createElement("p");
 
-  bidCaption.className = "listing-card-bid-label listing-card-caption-text";
+  bidCaption.className = "caption-text mx-2 mt-0.5 pl-5 text-[10px]";
 
   bidCaption.textContent =
     highestBid === null ? "Be the first to bid" : "Current highest bid";
-
-  card.append(bidCaption);
 
   // Time Remaining
 
   const timeRow = document.createElement("p");
 
-  timeRow.className = "listing-card-time listing-card-time-text";
+  timeRow.className =
+    "caption-text mx-2 mt-auto mb-3 flex items-center gap-1 pt-3 font-medium text-warning";
 
   const timeText = document.createElement("span");
 
   timeText.textContent = getTimeRemaining(listing.endsAt);
 
   timeRow.append(createClockIcon(), timeText);
-  card.append(timeRow);
 
   // View Details
 
@@ -213,13 +217,16 @@ export function createListingCard(listing) {
 
   detailsLink.href = `/listing/${encodeURIComponent(listing.id)}`;
 
-  detailsLink.className = "listing-card-view-details listing-card-action-text";
+  detailsLink.className =
+    "listing-card-view-details action-text font-extrabold leading-none";
 
   detailsLink.textContent = "View details";
 
   detailsLink.setAttribute("aria-label", `View details for ${titleText}`);
 
-  card.append(detailsLink);
+  // Build Listing Card
+
+  card.append(title, category, bidRow, bidCaption, timeRow, detailsLink);
 
   return card;
 }
