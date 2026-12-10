@@ -160,7 +160,6 @@ bidcamp-semester-project-2/
 The project follows principles such as:
 
 - DRY (Don't Repeat Yourself)
-- KISS (Keep It Simple)
 - Separation of Concerns
 - Mobile-first development
 - Reusable components
@@ -195,26 +194,8 @@ The deployment workflow includes:
 
 The Noroff API key is provided during the build process through GitHub Secrets.
 
-## Current Limitations
-
-- Notifications are not currently implemented.
-- The create and edit listing forms support one image URL at a time.
-- The auction details page supports galleries containing multiple images returned by the API.
-
-## Project Links
-
-- [Live Website](https://sander12312.github.io/bidcamp-semester-project-2/)
-- [GitHub Repository](https://github.com/Sander12312/bidcamp-semester-project-2)
-- [Figma Design](https://www.figma.com/design/oLcA9s561cyvMSCanFt6Pz/Semester-project-2?node-id=1-3&p=f&t=BA5vAg3JRbRWui9B-0)
-- [Project Management – GitHub Projects](https://github.com/users/Sander12312/projects/7/views/1?system_template=kanban)
-- [Noroff API Documentation](https://docs.noroff.dev/)
-
 ## AI Usage
 
 ChatGPT was used as a learning and development assistant throughout the project.
 
 Further information about AI-assisted development, code generation, troubleshooting, and learning outcomes is documented in the AI usage log.
-
-## Acknowledgements
-
-This project was developed as part of Semester Project 2 in the Front-End Development programme at Noroff.
